@@ -57,6 +57,14 @@ The list of transactions
   Name of person or business that did the transaction.
 </ResponseField>
 
+<ResponseField name="status" type="string">
+  The State in which the transaction is
+</ResponseField>
+
+<ResponseField name="statusMessage" type="string">
+  Status Message.
+</ResponseField>
+
 <ResponseField name="currency" type="string">
   Currency of the transaction.
 </ResponseField>
@@ -126,6 +134,8 @@ curl --location --request GET 'https://api.xente.co/api/transactions?startDate=2
                 "batchId": "123123123123",
                 "accountNumber": "6",
                 "name": null,
+                "status": "COMMITTED",
+                "statusMessage": "transaction successful",
                 "currency": "UGX",
                 "amount": -500.00,
                 "transactionType": "PAYOUT",

@@ -43,6 +43,14 @@ The contents of the transaction
   name of person or business that did transaction 
 </ResponseField>
 
+<ResponseField name="status" type="string">
+  The State in which the transaction is
+</ResponseField>
+
+<ResponseField name="statusMessage" type="string">
+  Status Message.
+</ResponseField>
+
 <ResponseField name="currency" type="string">
   Currency of the transaction
 </ResponseField>
@@ -74,7 +82,7 @@ The contents of the transaction
 <RequestExample>
 
 ```bash Example Request
-curl --location --request GET 'https://api.xente.co/transactions/{id}' \
+curl --location --request GET 'https://api.xente.co/api/transactions/{id}' \
 --header 'Content-Type: application/json' \
 --header 'Authorization: Token <token>' \
 
@@ -94,6 +102,8 @@ curl --location --request GET 'https://api.xente.co/transactions/{id}' \
         "batchId": "batch5678",
         "accountNumber": "6",
         "name": null,
+        "status": "COMMITTED",
+        "statusMessage": "transaction successful",
         "currency": "UGX",
         "amount": -1000.00,
         "transactionType": "PAYOUT",
