@@ -2,11 +2,10 @@
 title: 'Send mobile money'
 description: 'Send money to mobile money accounts'
 ---
-<Info>
-  Supported by Basic, Pro & Pro+ plans
+import PlanSupport from '/snippets/plan-support.mdx';
+import TransactionStatus from '/snippets/transaction-status.mdx';
 
-  **[Learn more here](https://www.xente.co/pricing)**
-</Info>
+<PlanSupport />
 
 With the Xente API, you can send mobile money in three steps.
 
@@ -18,6 +17,6 @@ With the Xente API, you can send mobile money in three steps.
   Once you've confirmed the recipient, [post a mobile money transaction](/api-reference/mobilemoney/transactions/create).
   </Step>
   <Step title="Check the transaction status">
-  Transactions on Xente are processed asynchronously, so a `201` response means the mobile money transaction was accepted, not that it has completed. Check the final status with [Get transaction](/api-reference/transactions/get), or with [Get transaction by RequestId](/api-reference/transactions/get-request-id) if you only have your `requestId`. `COMMITTED` means it succeeded, and `FAILED` and `REVERSED` mean it didn't. See [Transaction status and retries](/start/transactions).
+  <TransactionStatus noun="mobile money transaction" />
   </Step>
 </Steps>

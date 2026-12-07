@@ -1,7 +1,7 @@
 {
   "$schema": "https://mintlify.com/docs.json",
-  "theme": "mint",
-  "name": "Developer Documentation",
+  "theme": "maple",
+  "name": "Xente Developers",
   "description": "Xente 3PP API documentation: send payouts to mobile money, bank accounts, airtime, data and bills, and collect payments from mobile money in Uganda.",
   "colors": {
     "primary": "#F79524",
@@ -18,12 +18,15 @@
             "group": "Get Started",
             "pages": [
               "introduction",
+              "quickstart",
               "start/prerequisites",
               "start/apps",
               "start/auth",
               "start/supportedmethods",
-              "start/transactions"
-            ]
+              "start/transactions",
+              "start/glossary"
+            ],
+            "icon": "rocket"
           },
           {
             "group": "Make Payments",
@@ -34,7 +37,8 @@
               "make-payments/airtime",
               "make-payments/mobileinternet",
               "make-payments/billpay"
-            ]
+            ],
+            "icon": "paper-plane"
           },
           {
             "group": "Collect Payments",
@@ -42,9 +46,18 @@
               "collect-payments/overview",
               "collect-payments/mobilemoney",
               "collect-payments/bank"
+            ],
+            "icon": "hand-holding-dollar"
+          },
+          {
+            "group": "Resources",
+            "icon": "clock-rotate-left",
+            "pages": [
+              "changelog"
             ]
           }
-        ]
+        ],
+        "icon": "book-open"
       },
       {
         "tab": "API Reference",
@@ -55,7 +68,8 @@
               "api-reference/introduction",
               "api-reference/authentication",
               "api-reference/errors"
-            ]
+            ],
+            "icon": "circle-info"
           },
           {
             "group": "Auth",
@@ -68,7 +82,8 @@
             "pages": [
               "POST /api/auth/login",
               "POST /api/auth/refresh-token"
-            ]
+            ],
+            "icon": "key"
           },
           {
             "group": "Accounts",
@@ -81,7 +96,8 @@
             "pages": [
               "GET /api/accounts",
               "GET /api/people/{personId}"
-            ]
+            ],
+            "icon": "wallet"
           },
           {
             "group": "Products",
@@ -96,7 +112,8 @@
               "GET /api/products/{productId}",
               "GET /api/productitems",
               "GET /api/productitems/{productItemId}"
-            ]
+            ],
+            "icon": "boxes-stacked"
           },
           {
             "group": "Validation",
@@ -108,7 +125,8 @@
             },
             "pages": [
               "POST /api/products/validation"
-            ]
+            ],
+            "icon": "circle-check"
           },
           {
             "group": "Transactions",
@@ -123,7 +141,8 @@
               "GET /api/transactions/requests/{requestId}",
               "GET /api/transactions",
               "GET /api/transactions/charges"
-            ]
+            ],
+            "icon": "list"
           },
           {
             "group": "Payouts",
@@ -139,7 +158,8 @@
               "POST /api/transactions/payouts/airtime",
               "POST /api/transactions/payouts/internet",
               "POST /api/transactions/payouts/utilities"
-            ]
+            ],
+            "icon": "money-bill-transfer"
           },
           {
             "group": "Collections",
@@ -152,9 +172,11 @@
             "pages": [
               "POST /api/transactions/collections/mobilemoney",
               "GET /api/transactions/collections/charges"
-            ]
+            ],
+            "icon": "hand-holding-dollar"
           }
-        ]
+        ],
+        "icon": "code"
       }
     ]
   },
@@ -194,6 +216,10 @@
   "navbar": {
     "links": [
       {
+        "label": "Support",
+        "href": "https://www.xente.co/contact"
+      },
+      {
         "label": "Pricing",
         "href": "https://www.xente.co/pricing"
       }
@@ -205,14 +231,71 @@
     }
   },
   "search": {
-    "prompt": "Search ...."
+    "prompt": "Search the docs…"
   },
   "footer": {
     "socials": {
-      "twitter": "https://twitter.com/xentetech",
+      "x": "https://x.com/xentetech",
       "youtube": "https://www.youtube.com/channel/UC8D2ZF66b5nCxbvqdZ5Loxg/",
       "linkedin": "https://www.linkedin.com/company/xente-uganda"
-    }
+    },
+    "links": [
+      {
+        "header": "Product",
+        "items": [
+          {
+            "label": "Xente Connect",
+            "href": "https://www.xente.co/xente-connect"
+          },
+          {
+            "label": "Pricing",
+            "href": "https://www.xente.co/pricing"
+          },
+          {
+            "label": "Portal",
+            "href": "https://connect.xente.co/"
+          }
+        ]
+      },
+      {
+        "header": "Developers",
+        "items": [
+          {
+            "label": "Quickstart",
+            "href": "/quickstart"
+          },
+          {
+            "label": "API reference",
+            "href": "/api-reference/introduction"
+          },
+          {
+            "label": "Errors",
+            "href": "/api-reference/errors"
+          },
+          {
+            "label": "Changelog",
+            "href": "/changelog"
+          }
+        ]
+      },
+      {
+        "header": "Company",
+        "items": [
+          {
+            "label": "Website",
+            "href": "https://www.xente.co/"
+          },
+          {
+            "label": "Contact",
+            "href": "https://www.xente.co/contact"
+          },
+          {
+            "label": "Privacy policy",
+            "href": "https://www.xente.co/privacy-policy"
+          }
+        ]
+      }
+    ]
   },
   "contextual": {
     "options": [
@@ -237,5 +320,39 @@
   },
   "metadata": {
     "timestamp": true
+  },
+  "fonts": {
+    "family": "Geist"
+  },
+  "icons": {
+    "library": "fontawesome"
+  },
+  "styling": {
+    "eyebrows": "breadcrumbs",
+    "codeblocks": {
+      "light": "github-light",
+      "dark": "github-dark"
+    }
+  },
+  "errors": {
+    "404": {
+      "redirect": false,
+      "title": "We couldn't find that page",
+      "description": "The page may have moved. Try the search, start from the [Quickstart](/quickstart), or browse the [API reference](/api-reference/introduction)."
+    }
+  },
+  "thumbnails": {
+    "appearance": "light",
+    "background": "/images/background.png"
+  },
+  "api": {
+    "examples": {
+      "languages": [
+        "curl",
+        "javascript",
+        "python"
+      ],
+      "defaults": "required"
+    }
   }
 }

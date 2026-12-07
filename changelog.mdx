@@ -1,0 +1,29 @@
+---
+title: 'Changelog'
+description: 'Changes to the Xente API and its documentation'
+rss: true
+---
+
+<Update label="December 2026" description="Documentation refresh" tags={["Docs", "API reference"]}>
+  ## New and improved documentation
+
+  - **New API reference.** Every endpoint page is now generated from the Xente OpenAPI specification, with required fields, limits, request and response examples, and error responses.
+  - **New pages:** [Quickstart](/quickstart), [Transaction status and retries](/start/transactions) and [Glossary](/start/glossary).
+  - **Rewritten [Errors](/api-reference/errors) page** covering every error format, including failures that return HTTP `200` with `code: -1`.
+  - **Authentication:** documented the 60-minute token lifetime, the refresh window and IP whitelisting.
+  - **Code samples** in cURL, Node.js and Python.
+</Update>
+
+<Update label="December 2026" description="Product updates" tags={["Payments", "Notifications"]}>
+  ## Card payments discontinued
+
+  Xente no longer supports card payments, and the card endpoints have been removed from the documentation. Use [mobile money](/make-payments/mobilemoney) or [bank transfers](/make-payments/bank) instead.
+
+  ## Instant Payment Notifications
+
+  IPN is now a separate service with its own documentation.
+
+  ## New portal address
+
+  The Xente portal has moved to [connect.xente.co](https://connect.xente.co/).
+</Update>

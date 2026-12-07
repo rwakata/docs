@@ -46,7 +46,7 @@ Xente can also notify your server when a transaction completes, through Instant 
 
 ## Retry safely
 
-Every transaction needs a `requestId` that has never been used before. Xente rejects a repeated `requestId` with `400` and status `requestid_duplicate`, so the same `requestId` can never pay twice.
+Every transaction needs a <Tooltip tip="Your own ID for the transaction, ideally a UUID. Xente uses it to reject duplicates." cta="Glossary" href="/start/glossary">`requestId`</Tooltip> that has never been used before. Xente rejects a repeated `requestId` with `400` and status `requestid_duplicate`, so the same `requestId` can never pay twice.
 
 <Warning>
   `requestId` must be unique across all of Xente, not only within your account. Generate a UUID for each transaction and store it before you send the request.
