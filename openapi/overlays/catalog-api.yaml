@@ -1,0 +1,312 @@
+overlay: 1.0.0
+info:
+  title: Xente Catalog API documentation
+  version: 1.0.0
+extends: ../catalog-api.json
+actions:
+  # --- Whole spec -----------------------------------------------------------
+  - target: $
+    update:
+      servers:
+        - url: https://api.xente.co
+  - target: $.info
+    update:
+      description: "Xente's Catalog API lists the products and product items you can transact with."
+  - target: $.components.securitySchemes.Bearer
+    update:
+      description: "The access token from [Login](/api-reference/auth/login), sent as `Bearer <token>`."
+  - target: $.paths.*.*.responses.*.content['text/plain']
+    remove: true
+  - target: $.paths.*.*.responses.*.content['text/json']
+    remove: true
+
+  # --- Schemas --------------------------------------------------------------
+  - target: $.components.schemas['ProductModelApiResponse','ProductModelPagingModelApiResponse','ProductItemModelApiResponse','ProductItemModelPagingModelApiResponse'].properties
+    update:
+      code:
+        description: "`0` if the call succeeded."
+      message:
+        description: "Outcome of the call."
+      correlationId:
+        description: "ID for tracing the request. Quote it when you contact support."
+  - target: $.components.schemas['ProductModelPagingModel','ProductItemModelPagingModel'].properties
+    update:
+      currentPage:
+        description: "The page number returned."
+      pageSize:
+        description: "The number of items per page."
+      totalCount:
+        description: "The total number of items across all pages."
+      totalPages:
+        description: "The total number of pages."
+      collection:
+        description: "The items on this page."
+      previousPage:
+        description: "`true` if there is a page before this one."
+      nextPage:
+        description: "`true` if there is a page after this one."
+  - target: $.components.schemas.ProductModel.properties
+    update:
+      productId:
+        description: "The product ID, for example `AIRTELDATABUNDLESUG`."
+      name:
+        description: "The product name."
+      imageUri:
+        description: "URL of the product's logo."
+      categoryId:
+        description: "The product category, for example `DATA`, `UTILITIES` or `TAX`."
+      shortDescription:
+        description: "Short description of the product."
+      longDescription:
+        description: "Long description of the product."
+      countryCode:
+        description: "The country's international dialling code, for example `256` for Uganda."
+      currencyCode:
+        description: "The product's currency, for example `UGX`."
+      isActive:
+        description: "Whether the product is available."
+      isExternal:
+        description: "Whether the product is fulfilled by an external provider."
+      sortOrder:
+        description: "Display order of the product."
+      productRegex:
+        description: "Regular expression that the customer reference (phone or account number) must match."
+  - target: $.components.schemas.ProductItemModel.properties
+    update:
+      productItemId:
+        description: "The product item ID. Send it as `product.productItemId` (payouts) or `provider.providerItemId` (collections) when you create a transaction."
+      name:
+        description: "The name of the product item."
+      category:
+        description: "The category the product item belongs to."
+      amount:
+        description: "The price of the product item."
+      isAmountFixed:
+        description: "If `true`, the item has a fixed price and the transaction `amount` must equal `amount`. If `false`, you choose the amount."
+      validityPeriod:
+        description: "How long the item is valid for, for example `Weekly`."
+      type:
+        description: "The type of the product item."
+      productId:
+        description: "The ID of the parent product."
+      shortDescription:
+        description: "Short description of the product item."
+      longDescription:
+        description: "Long description of the product item."
+      productRegex:
+        description: "Regular expression that the customer reference must match."
+      isActive:
+        description: "Whether the product item is available."
+      productItemCode:
+        description: "The provider's code for the item."
+      sortOrder:
+        description: "Display order of the product item."
+
+  # --- GET /api/products ----------------------------------------------------
+  - target: $.paths['/api/products'].get
+    update:
+      summary: Get a list of products
+      description: "Get a paged list of the products you can transact with."
+      x-mint:
+        href: /api-reference/products/get-list
+        metadata:
+          sidebarTitle: List products
+        content: |
+          A product is a service such as MTN mobile money payouts, Airtel data bundles or NWSC water bills. Each product has one or more [product items](/api-reference/products/get-items), and you transact with a product item.
+  - target: $.paths['/api/products'].get.parameters[?@.name=='pageSize']
+    update:
+      description: "The number of products per page."
+  - target: $.paths['/api/products'].get.parameters[?@.name=='pageNumber']
+    update:
+      description: "The page to return, starting at 1."
+  - target: $.paths['/api/products'].get.parameters[?@.name=='category']
+    update:
+      description: "Only return products in this category, for example `DATA` or `UTILITIES`."
+  - target: $.paths['/api/products'].get.parameters[?@.name=='countryCode']
+    update:
+      description: "Only return products for this country, as a dialling code, for example `256`."
+  - target: $.paths['/api/products'].get.parameters[?@.name=='currencyCode']
+    update:
+      description: "Only return products in this currency, for example `UGX`."
+  - target: $.paths['/api/products'].get.parameters[?@.name=='earlierDate']
+    update:
+      description: "Only return products created on or after this date-time (ISO 8601)."
+  - target: $.paths['/api/products'].get.parameters[?@.name=='laterDate']
+    update:
+      description: "Only return products created on or before this date-time (ISO 8601)."
+  - target: $.paths['/api/products'].get.parameters[?@.name=='isExternal']
+    update:
+      description: "Only return external (`true`) or internal (`false`) products."
+  - target: $.paths['/api/products'].get.responses['200'].content['application/json']
+    update:
+      example:
+        message: OK
+        code: 0
+        data:
+          currentPage: 1
+          pageSize: 2
+          totalCount: 55
+          totalPages: 28
+          collection:
+            - productId: NWSCWATERUG
+              name: Water
+              imageUri: https://play-lh.googleusercontent.com/ig6vu1dcBWoPhIKBoBUBcZgKDX6CY1Sg9kiZ_iydQGYc2P0yK0KUBza4Mueha4EDfZdq
+              categoryId: UTILITIES
+              shortDescription: Pay for your water bills
+              longDescription: Pay for your water bills
+              countryCode: "256"
+              currencyCode: UGX
+              isActive: true
+              isExternal: true
+              sortOrder: 0
+              productRegex: "123"
+            - productId: KCCATAXUG
+              name: KCCA
+              imageUri: https://www.example.com
+              categoryId: TAX
+              shortDescription: KCCA product
+              longDescription: this is kcca product
+              countryCode: "256"
+              currencyCode: UGX
+              isActive: true
+              isExternal: false
+              sortOrder: 0
+              productRegex: null
+          previousPage: false
+          nextPage: true
+        correlationId: 1f0c2a3b-4d5e-6f70-8192-a3b4c5d6e7f8
+
+  # --- GET /api/products/{productId} ----------------------------------------
+  - target: $.paths['/api/products/{productId}'].get
+    update:
+      summary: Get a product
+      description: "Get a product by its ID."
+      x-mint:
+        href: /api-reference/products/get
+        metadata:
+          sidebarTitle: Get product
+  - target: $.paths['/api/products/{productId}'].get.parameters[?@.name=='productId']
+    update:
+      description: "The product ID, for example `AIRTELDATABUNDLESUG`."
+  - target: $.paths['/api/products/{productId}'].get.responses['200'].content['application/json']
+    update:
+      example:
+        message: Product retrieved successfully
+        code: 0
+        data:
+          productId: AIRTELDATABUNDLESUG
+          name: Airtel
+          imageUri: https://d1yjjnpx0p53s8.cloudfront.net/styles/logo-original-577x577/s3/112010/airtel-new_0.png?itok=xT0SIx0d
+          categoryId: DATA
+          shortDescription: Buy or sell data from Airtel Uganda
+          longDescription: Buy or sell data from Airtel Uganda
+          countryCode: "256"
+          currencyCode: UGX
+          isActive: true
+          isExternal: true
+          sortOrder: 0
+          productRegex: "^((256|0)?((((200|(7(0|4|5)))(\\d{6}(\\d)?)))))$"
+        correlationId: 1f0c2a3b-4d5e-6f70-8192-a3b4c5d6e7f8
+
+  # --- GET /api/productitems ------------------------------------------------
+  - target: $.paths['/api/productitems'].get
+    update:
+      summary: Get a list of product items
+      description: "Get a paged list of the items under a product."
+      x-mint:
+        href: /api-reference/products/get-items
+        metadata:
+          sidebarTitle: List product items
+        content: |
+          Use this to find the `productItemId` to send when you create a transaction, for example the data bundles available for a network.
+  - target: $.paths['/api/productitems'].get.parameters[?@.name=='productId']
+    update:
+      description: "Only return items for this product, for example `AIRTELDATABUNDLESUG`."
+  - target: $.paths['/api/productitems'].get.parameters[?@.name=='pageSize']
+    update:
+      description: "The number of items per page."
+  - target: $.paths['/api/productitems'].get.parameters[?@.name=='pageNumber']
+    update:
+      description: "The page to return, starting at 1."
+  - target: $.paths['/api/productitems'].get.parameters[?@.name=='earlierDate']
+    update:
+      description: "Only return items created on or after this date-time (ISO 8601)."
+  - target: $.paths['/api/productitems'].get.parameters[?@.name=='laterDate']
+    update:
+      description: "Only return items created on or before this date-time (ISO 8601)."
+  - target: $.paths['/api/productitems'].get.responses['200'].content['application/json']
+    update:
+      example:
+        message: Product items retrieved successfully
+        code: 0
+        data:
+          currentPage: 1
+          pageSize: 2
+          totalCount: 44
+          totalPages: 22
+          collection:
+            - productItemId: AIRTELDATABUNDLESUG_24510766
+              name: Weekly_150MB Phone
+              category: DATA
+              amount: 2000.00
+              isAmountFixed: true
+              validityPeriod: Weekly
+              type: DATA
+              productId: AIRTELDATABUNDLESUG
+              shortDescription: null
+              longDescription: null
+              productRegex: null
+              isActive: true
+              productItemCode: "24510766"
+              sortOrder: 0
+            - productItemId: AIRTELDATABUNDLESUG_24510767
+              name: Weekly_7GB
+              category: DATA
+              amount: 20000.00
+              isAmountFixed: true
+              validityPeriod: Weekly
+              type: DATA
+              productId: AIRTELDATABUNDLESUG
+              shortDescription: null
+              longDescription: null
+              productRegex: null
+              isActive: true
+              productItemCode: "24510767"
+              sortOrder: 0
+          previousPage: false
+          nextPage: true
+        correlationId: 1f0c2a3b-4d5e-6f70-8192-a3b4c5d6e7f8
+
+  # --- GET /api/productitems/{productItemId} --------------------------------
+  - target: $.paths['/api/productitems/{productItemId}'].get
+    update:
+      summary: Get a product item
+      description: "Get a single product item by its ID."
+      x-mint:
+        href: /api-reference/products/get-item
+        metadata:
+          sidebarTitle: Get product item
+  - target: $.paths['/api/productitems/{productItemId}'].get.parameters[?@.name=='productItemId']
+    update:
+      description: "The product item ID, for example `AIRTELDATABUNDLESUG_24510766`."
+  - target: $.paths['/api/productitems/{productItemId}'].get.responses['200'].content['application/json']
+    update:
+      example:
+        message: Product item retrieved successfully
+        code: 0
+        data:
+          productItemId: AIRTELDATABUNDLESUG_24510766
+          name: Weekly_150MB Phone
+          category: DATA
+          amount: 2000.00
+          isAmountFixed: true
+          validityPeriod: Weekly
+          type: DATA
+          productId: AIRTELDATABUNDLESUG
+          shortDescription: null
+          longDescription: null
+          productRegex: null
+          isActive: true
+          productItemCode: "24510766"
+          sortOrder: 0
+        correlationId: 1f0c2a3b-4d5e-6f70-8192-a3b4c5d6e7f8

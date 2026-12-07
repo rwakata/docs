@@ -1,0 +1,240 @@
+{
+  "$schema": "https://mintlify.com/docs.json",
+  "theme": "mint",
+  "name": "Developer Documentation",
+  "description": "Xente 3PP API documentation: send payouts to mobile money, bank accounts, airtime, data and bills, and collect payments from mobile money in Uganda.",
+  "colors": {
+    "primary": "#F79524",
+    "light": "#81D7F7",
+    "dark": "#004E7A"
+  },
+  "favicon": "/favicon.png",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "start/prerequisites",
+              "start/apps",
+              "start/auth",
+              "start/supportedmethods"
+            ]
+          },
+          {
+            "group": "Make Payments",
+            "pages": [
+              "make-payments/overview",
+              "make-payments/mobilemoney",
+              "make-payments/bank",
+              "make-payments/airtime",
+              "make-payments/mobileinternet",
+              "make-payments/billpay"
+            ]
+          },
+          {
+            "group": "Collect Payments",
+            "pages": [
+              "collect-payments/overview",
+              "collect-payments/mobilemoney",
+              "collect-payments/bank"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Overview",
+            "pages": [
+              "api-reference/introduction",
+              "api-reference/authentication",
+              "api-reference/errors"
+            ]
+          },
+          {
+            "group": "Auth",
+            "openapi": {
+              "source": "openapi/auth-api.json",
+              "overlays": [
+                "openapi/overlays/auth-api.yaml"
+              ]
+            },
+            "pages": [
+              "POST /api/auth/login",
+              "POST /api/auth/refresh-token"
+            ]
+          },
+          {
+            "group": "Accounts",
+            "openapi": {
+              "source": "openapi/core-api.json",
+              "overlays": [
+                "openapi/overlays/core-api.yaml"
+              ]
+            },
+            "pages": [
+              "GET /api/accounts",
+              "GET /api/people/{personId}"
+            ]
+          },
+          {
+            "group": "Products",
+            "openapi": {
+              "source": "openapi/catalog-api.json",
+              "overlays": [
+                "openapi/overlays/catalog-api.yaml"
+              ]
+            },
+            "pages": [
+              "GET /api/products",
+              "GET /api/products/{productId}",
+              "GET /api/productitems",
+              "GET /api/productitems/{productItemId}"
+            ]
+          },
+          {
+            "group": "Validation",
+            "openapi": {
+              "source": "openapi/core-api.json",
+              "overlays": [
+                "openapi/overlays/core-api.yaml"
+              ]
+            },
+            "pages": [
+              "POST /api/products/validation"
+            ]
+          },
+          {
+            "group": "Transactions",
+            "openapi": {
+              "source": "openapi/core-api.json",
+              "overlays": [
+                "openapi/overlays/core-api.yaml"
+              ]
+            },
+            "pages": [
+              "GET /api/transactions/{transactionId}",
+              "GET /api/transactions/requests/{requestId}",
+              "GET /api/transactions",
+              "GET /api/transactions/charges"
+            ]
+          },
+          {
+            "group": "Payouts",
+            "openapi": {
+              "source": "openapi/core-api.json",
+              "overlays": [
+                "openapi/overlays/core-api.yaml"
+              ]
+            },
+            "pages": [
+              "POST /api/transactions/payouts/mobilemoney",
+              "POST /api/transactions/payouts/banktransfers",
+              "POST /api/transactions/payouts/airtime",
+              "POST /api/transactions/payouts/internet",
+              "POST /api/transactions/payouts/utilities"
+            ]
+          },
+          {
+            "group": "Collections",
+            "openapi": {
+              "source": "openapi/core-api.json",
+              "overlays": [
+                "openapi/overlays/core-api.yaml"
+              ]
+            },
+            "pages": [
+              "POST /api/transactions/collections/mobilemoney",
+              "GET /api/transactions/collections/charges"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "redirects": [
+    {
+      "source": "/api-reference/colletions/mobilemoney/transactions/create",
+      "destination": "/api-reference/collections/mobilemoney/transactions/create"
+    },
+    {
+      "source": "/api-reference/people/get",
+      "destination": "/api-reference/products/validate"
+    },
+    {
+      "source": "/start/authentication",
+      "destination": "/start/auth"
+    },
+    {
+      "source": "/start/ipn",
+      "destination": "/introduction"
+    },
+    {
+      "source": "/start/errors",
+      "destination": "/api-reference/errors"
+    }
+  ],
+  "logo": {
+    "light": "/logo/logo-light.svg",
+    "dark": "/logo/logo-dark.svg"
+  },
+  "appearance": {
+    "default": "light",
+    "strict": false
+  },
+  "background": {
+    "image": "/images/background.png"
+  },
+  "navbar": {
+    "links": [
+      {
+        "label": "Pricing",
+        "href": "https://www.xente.co/pricing"
+      }
+    ],
+    "primary": {
+      "type": "button",
+      "label": "Portal",
+      "href": "https://app.xente.co/"
+    }
+  },
+  "search": {
+    "prompt": "Search ...."
+  },
+  "footer": {
+    "socials": {
+      "twitter": "https://twitter.com/xentetech",
+      "youtube": "https://www.youtube.com/channel/UC8D2ZF66b5nCxbvqdZ5Loxg/",
+      "linkedin": "https://www.linkedin.com/company/xente-uganda"
+    }
+  },
+  "contextual": {
+    "options": [
+      "copy",
+      "view",
+      "chatgpt",
+      "claude",
+      "cursor",
+      "vscode",
+      "download-spec"
+    ]
+  },
+  "banner": {
+    "content": "**Card payments are no longer supported.** Use mobile money or bank transfers instead. See [supported payment methods](/start/supportedmethods).",
+    "dismissible": true
+  },
+  "seo": {
+    "indexing": "navigable",
+    "metatags": {
+      "og:site_name": "Xente Developer Documentation"
+    }
+  },
+  "metadata": {
+    "timestamp": true
+  }
+}

@@ -3,66 +3,64 @@ title: 'Authentication & Authorization'
 description: 'Authenticate and authorize all API calls'
 ---
 
-To secure your applicaiton, you with need to authenticate and authorize all your API calls.  To do this take the following steps
+To secure your application, you need to authenticate and authorize all your API calls. Take the following steps.
 
-## Step 1: Obtain your application credentials
+## Step 1: Get your application credentials
 
-To begin, you'll need to acquire your appKey and appPassword. You can find these credentials under the "Applications" menu in the portal.
+You need your `appKey` and `appPassword`. Find them under the "Applications" menu in the [portal](https://app.xente.co/).
 
-## Step 2. Select a user to delegate transaction permissions
+## Step 2: Select a user to delegate transaction permissions
 
-When making API calls using the Xente API, there must be a user with the necessary permissions delegated to carry out these transactions. You can select the user to delegate to under the "Applications" menu, specifically the "Auth Users" section.
+API calls are made on behalf of a user who has the permissions to carry out the transactions. Choose that user under the "Applications" menu, in the "Auth Users" section, and note their numeric user ID.
 
-## Step 3. Authenticate your application
-With your appKey, appPassword, and a delegated userId, you are ready to authenticate your application. Use the code snippet below to do so:
+## Step 3: Authenticate your application
+
+With your `appKey`, `appPassword` and the delegated user's ID, call the [login endpoint](/api-reference/auth/login):
 
 ```bash
-curl -X POST https://api.xente.co/api/auth/login \
-     -H "Content-Type: application/json" \
-     -d '{
-         "appKey": "YourAppKey",
-         "appPassword": "YourAppPassword",
-         "userId": "Userid delegated to make the request",
-         "includeRefereshToken": true
-     }'
-```
-If you authenticate successfully, you will get a response JSON with the following parameters.
-
-| Key          | Type      | Description
-| --------     | -------   |-------------
-| Token        | string    | Authentication token that you will use to authenticate subsquent API calls
-| refreshToken | string    | The refresh token is used to refresh session without requiring new user login
-| success      | boolean   | Status of authentication request
-| message      | string    | A description of status 
-
-
-> Important information on the Token
->
->> 1. The lifetime of the token is 60 minutes. Once it expires, use the refresh token to obtain another one or have the user log in again. 
->> 2. The token will only be exposed once. Safely store it in the cache for the duration of its lifetime
-
-## Step 4. Authorize your API calls
-
-
-After successfully authenticating your application and user and obtaining a valid token, you can use it for authorization as demonstrated below.
-
-<CodeGroup>
-
-```bash cURL
-curl Url
--H "Authorization: Bearer PUT_YOUT_TOKEN_HERE"
--X GET/POST/PATCH
+curl --request POST 'https://api.xente.co/api/auth/login' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "appKey": "YOUR_APP_KEY",
+    "appPassword": "YOUR_APP_PASSWORD",
+    "userId": 12345,
+    "includeRefereshToken": true
+  }'
 ```
 
+<Note>
+  `userId` must be a number. Sending it as a string (`"12345"`) fails with `400`.
+</Note>
 
+If authentication succeeds, the response contains:
 
-</CodeGroup>
+| Key          | Type    | Description
+| ------------ | ------- | -------------
+| token        | string  | Access token for authenticating subsequent API calls
+| refreshToken | string  | Used to get a new token without logging in again. Returned when `includeRefereshToken` is `true`
+| success      | boolean | Whether authentication succeeded
+| message      | string  | A description of the outcome
+| status       | string  | The status of the request
+| user         | object  | The delegated user
+
+<Info>
+  The access token is valid for 60 minutes. Cache it and reuse it until it expires, then call the [refresh token endpoint](/api-reference/auth/refresh-token) or log in again.
+</Info>
+
+## Step 4: Authorize your API calls
+
+Send the token as a bearer token on every request. For example, to get your account details:
+
+```bash
+curl --request GET 'https://api.xente.co/api/accounts' \
+  --header 'Authorization: Bearer YOUR_TOKEN'
+```
 
 ### Important notes on authentication
 
 1. **App Key and App Password**: Find your App Key and App Password under Applications in the [portal](https://app.xente.co/).
-2. **Keep your credentials safe**: You can only view your App Key and App Password once. It is your responsibility to keep them safe, e.g., do not store them in Git or expose them to unauthorized people.
-3. **User Delegation**: Select the user who will be delegated to make API requests under Applications in the [portal](https://app.xente.co/). The transactions initiated will be processed according to the permissions the user has.
-4. **Whitelisting**: Whitelist your application IP address in the [portal](https://app.xente.co/).
+2. **Keep your credentials safe**: You can only view your App Key and App Password once. Don't commit them to Git or share them.
+3. **User delegation**: Select the user who will be delegated to make API requests under Applications in the [portal](https://app.xente.co/). Transactions are processed according to that user's permissions.
+4. **Whitelisting**: Whitelist your application's IP address in the [portal](https://app.xente.co/).
 5. **HTTPS**: All API requests must be made over HTTPS.
-6. **Authentication**: API requests without authentication will fail with status code 401: Unauthorized.
+6. **Unauthenticated requests** fail with `401 Unauthorized`.

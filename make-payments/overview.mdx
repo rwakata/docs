@@ -2,13 +2,20 @@
 title: 'Payouts overview'
 description: 'Make payments to mobile money, bank accounts, and pay bills'
 ---
-With Xente, you have a single, easy-to-use API to make payments to:
+With Xente, you have a single API to make payments to:
 
 1. Mobile money
 2. Bank accounts
 3. Airtime
 4. Mobile internet
 5. Bill payments
- 
-[Please see complete list of products here](https://www.xente.co/products)
 
+Every payout follows the same flow:
+
+1. Find the `productItemId` with [Get a list of products](/api-reference/products/get-list) and [Get a list of product items](/api-reference/products/get-items).
+2. [Validate](/api-reference/products/validate) the beneficiary's phone, account or meter number.
+3. Optionally, check the fee with [Get payout charges](/api-reference/transactions/charges).
+4. Post the transaction. A `201` response means it was accepted, not that it has completed.
+5. Check the final status with [Get transaction](/api-reference/transactions/get) or [Get transaction by RequestId](/api-reference/transactions/get-request-id).
+
+[See the complete list of products](https://www.xente.co/xente-connect).

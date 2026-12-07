@@ -1,16 +1,50 @@
 ---
 title: "Errors"
-description: "Handling Xente Error Codes"
+description: "Handling Xente error responses"
 ---
-The Xente API is RESTful and uses conventional HTTP response codes to indicate the success or failure of requests.
+The Xente API uses conventional HTTP status codes to indicate the success or failure of a request.
 
-### Error codes
+### Status codes
 
-- **200**: Request was successful.
-- **201**: A resource has successfully been created.
-- **400**: A validation error occurred.
-- **401**: The request was not authorized.
-- **404**: Could not find the resource.
-- **5xx**: Request had an error on Xente's end. If you encounter this error, please inform us immediately.
+- **200**: The request was successful.
+- **201**: The resource was created. Transaction `POST` endpoints return `201` when the transaction has been accepted for processing.
+- **400**: The request failed validation. Check the `errors` in the response body.
+- **401**: The request has no valid bearer token, or the token has expired.
+- **403**: The request was refused, for example because the application or user isn't recognised or isn't allowed to perform the action.
+- **404**: The resource or route was not found.
+- **5xx**: Something went wrong on Xente's side. Contact support and include the `CorrelationId` or `traceId` from the response.
 
+### Error body formats
 
+Validation errors (`400`) use the standard problem details format. `errors` maps each invalid field to its messages:
+
+```json
+{
+  "type": "https://tools.ietf.org/html/rfc7231#section-6.5.1",
+  "title": "One or more validation errors occurred.",
+  "status": 400,
+  "traceId": "00-70496e00dabcc61bce01061bc1d0270d-2ef403e290577c05-00",
+  "errors": {
+    "AppKey": [
+      "The AppKey field is required."
+    ]
+  }
+}
+```
+
+Other errors use the Xente error format. `Code` is `-1` and `Status` is `failed`:
+
+```json
+{
+  "Errors": [
+    "App Not Found"
+  ],
+  "CorrelationId": "53273bd4-a8e2-4d3d-8947-a5cfff890e5f",
+  "Code": -1,
+  "Status": "failed"
+}
+```
+
+<Note>
+  Field names in error bodies are PascalCase (`Errors`, `CorrelationId`), unlike successful responses, which use camelCase. Parse them case-insensitively.
+</Note>

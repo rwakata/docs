@@ -1,28 +1,26 @@
 ---
 title: 'Send mobile internet'
-description: 'Send mobile internet to phone numbers and other internet providers'
+description: 'Send mobile internet bundles to phone numbers'
 ---
 <Info>
-  Supported by Basic, Pro & Pro+ plans  
-  
+  Supported by Basic, Pro & Pro+ plans
+
   **[Learn more here](https://www.xente.co/pricing)**
 </Info>
 
-With the Xente API, you can send mobile internet in four easy steps.
-## Step 1 - Get a list of mobile internet bundles
+With the Xente API, you can send mobile internet bundles in four steps.
 
-Get a list of mobile internet bundles and display them to your users this [endpoint](/api-reference/products/get-items)
-
-## Step 2 - Verify person
-
-To ensure you are sending a mobile internet bundle to the correct beneficiary, please first verify the person who will be receiving airtime using this [endpoint](/api-reference/people/get)
-
-## Step 3 - Post a mobile internet transaction
-
-Once you verify that you are sending money to the correct person, post a airtime transaction using this [endpoint](/api-reference/internet/transactions/create)
-
-## Step 3 - Receive Instant Payment Notification (IPN)
-
-All transactions on Xente are asynchronous. Therefore, after you POST a airtime transaction, you need to wait for a success (or failure) response using webhooks called Instant Payment Notifications (IPN).
-
-Learn more about **[Instant Payment Notifications](/start/ipn)**.
+<Steps>
+  <Step title="Get the list of bundles">
+  Get the available bundles with [Get a list of product items](/api-reference/products/get-items) and show them to your users. For bundles with `isAmountFixed: true`, the transaction amount must equal the bundle's `amount`.
+  </Step>
+  <Step title="Verify the phone number">
+  To make sure you're sending the bundle to the right person, first [validate](/api-reference/products/validate) the phone number that will receive it.
+  </Step>
+  <Step title="Post a mobile internet transaction">
+  Once you've confirmed the number, [post a mobile internet transaction](/api-reference/internet/transactions/create).
+  </Step>
+  <Step title="Check the transaction status">
+  Transactions on Xente are processed asynchronously, so a `201` response means the mobile internet transaction was accepted, not that it has completed. Check the final status with [Get transaction](/api-reference/transactions/get), or with [Get transaction by RequestId](/api-reference/transactions/get-request-id) if you only have your `requestId`. `COMMITTED` means it succeeded; `FAILED`, `REVERSED` and `CANCELLED` are also final.
+  </Step>
+</Steps>

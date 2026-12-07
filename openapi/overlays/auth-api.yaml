@@ -1,0 +1,188 @@
+overlay: 1.0.0
+info:
+  title: Xente Auth API documentation
+  version: 1.0.0
+extends: ../auth-api.json
+actions:
+  # --- Whole spec -----------------------------------------------------------
+  - target: $
+    update:
+      servers:
+        - url: https://api.xente.co
+  # Login and refresh token are public: drop the spec-wide Bearer requirement.
+  - target: $.security
+    remove: true
+
+  # Keep one media type per body so the playground doesn't offer variants.
+  - target: $.paths.*.*.requestBody.content['text/json']
+    remove: true
+  - target: $.paths.*.*.requestBody.content['application/*+json']
+    remove: true
+  - target: $.paths.*.*.responses.*.content['text/plain']
+    remove: true
+  - target: $.paths.*.*.responses.*.content['text/json']
+    remove: true
+
+  # --- Schemas --------------------------------------------------------------
+  - target: $.components.schemas.TokenLoginModel.properties
+    update:
+      appKey:
+        description: Your application's App Key, from Applications in the [portal](https://app.xente.co/).
+      appPassword:
+        description: Your application's App Password.
+      userId:
+        description: The numeric ID of the user delegated to make API requests. Send it as a number, not a string.
+      includeRefereshToken:
+        description: Set to `true` to also receive a refresh token. The field name is spelled `includeRefereshToken` in the API.
+  - target: $.components.schemas.RefreshTokenModel.properties
+    update:
+      token:
+        description: Your current (or just-expired) access token.
+      refreshToken:
+        description: The refresh token returned with that access token.
+  - target: $.components.schemas.AuthResult.properties
+    update:
+      token:
+        description: "The access token. Send it as `Authorization: Bearer <token>` on every other request. It is valid for 60 minutes."
+      refreshToken:
+        description: Use it with [Refresh token](/api-reference/auth/refresh-token) to get a new access token. Only returned when `includeRefereshToken` is `true`.
+      success:
+        description: "`true` if the request succeeded."
+      message:
+        description: A description of the outcome.
+      status:
+        description: The status of the request.
+      user:
+        description: The delegated user.
+  - target: $.components.schemas.UserModel.properties
+    update:
+      id:
+        description: The user's ID.
+      firstName:
+        description: First name.
+      lastName:
+        description: Last name.
+      email:
+        description: Email address.
+      phoneNumber:
+        description: Phone number.
+      profileThumbnailUrl:
+        description: Profile picture URL.
+      emailConfirmed:
+        description: Whether the email address is confirmed.
+      phoneNumberConfirmed:
+        description: Whether the phone number is confirmed.
+      twoFactorEnabled:
+        description: Whether two-factor authentication is on.
+      createdOn:
+        description: When the user was created.
+  - target: $.components.schemas.ApiErrorResponse
+    update:
+      description: Error body. On the wire the field names are PascalCase (`Code`, `Status`, `Errors`, `CorrelationId`).
+
+  # --- POST /api/auth/login -------------------------------------------------
+  - target: $.paths['/api/auth/login'].post
+    update:
+      summary: Login
+      description: Get an access token for your application and delegated user.
+      x-mint:
+        href: /api-reference/auth/login
+        metadata:
+          sidebarTitle: Login
+        content: |
+          This endpoint doesn't need an `Authorization` header. See [Authentication](/api-reference/authentication) for how to use the token it returns.
+  - target: $.paths['/api/auth/login'].post.requestBody.content['application/json']
+    update:
+      example:
+        appKey: YOUR_APP_KEY
+        appPassword: YOUR_APP_PASSWORD
+        userId: 12345
+        includeRefereshToken: true
+  - target: $.paths['/api/auth/login'].post.responses['200'].content['application/json']
+    update:
+      example:
+        token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+        refreshToken: c2f7b1d0-8a4e-4c1e-9d3a-6f2b8e7a1c55
+        success: true
+        message: Login successful
+        status: success
+        user:
+          id: "12345"
+          firstName: Jane
+          lastName: Doe
+          email: jane.doe@example.com
+          phoneNumber: "256772000000"
+          profileThumbnailUrl: null
+          emailConfirmed: true
+          phoneNumberConfirmed: true
+          twoFactorEnabled: false
+          createdOn: "2024-02-12T09:30:00Z"
+  - target: $.paths['/api/auth/login'].post.responses['410']
+    remove: true
+  - target: $.paths['/api/auth/login'].post.responses
+    update:
+      "400":
+        description: Validation failed, for example `userId` was sent as a string.
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProblemDetails"
+            example:
+              type: https://tools.ietf.org/html/rfc7231#section-6.5.1
+              title: One or more validation errors occurred.
+              status: 400
+              traceId: 00-f7ec6f15e6a21c0bd796bcadcb391521-41f03707251ea4fe-00
+              errors:
+                $.userId:
+                  - The JSON value could not be converted to System.Int64.
+      "403":
+        description: The application or user was not recognised.
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ApiErrorResponse"
+            example:
+              Errors:
+                - App Not Found
+              CorrelationId: 53273bd4-a8e2-4d3d-8947-a5cfff890e5f
+              Code: -1
+              Status: failed
+
+  # --- POST /api/auth/refresh-token -----------------------------------------
+  - target: $.paths['/api/auth/refresh-token'].post
+    update:
+      summary: Refresh token
+      description: Get a new access token without logging in again.
+      x-mint:
+        href: /api-reference/auth/refresh-token
+        metadata:
+          sidebarTitle: Refresh token
+        content: |
+          This endpoint doesn't need an `Authorization` header. You need the refresh token from [Login](/api-reference/auth/login), which is only returned when you log in with `includeRefereshToken: true`. Store the new `refreshToken` from the response and use it for the next refresh.
+  - target: $.paths['/api/auth/refresh-token'].post.requestBody.content['application/json']
+    update:
+      example:
+        token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+        refreshToken: c2f7b1d0-8a4e-4c1e-9d3a-6f2b8e7a1c55
+  - target: $.paths['/api/auth/refresh-token'].post.responses['200'].content['application/json']
+    update:
+      example:
+        token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+        refreshToken: 9a1e4f62-3b7c-4d8e-a5f0-1c2d3e4f5a6b
+        success: true
+        message: Token refreshed
+        status: success
+        user:
+          id: "12345"
+          firstName: Jane
+          lastName: Doe
+          email: jane.doe@example.com
+          phoneNumber: "256772000000"
+          profileThumbnailUrl: null
+          emailConfirmed: true
+          phoneNumberConfirmed: true
+          twoFactorEnabled: false
+          createdOn: "2024-02-12T09:30:00Z"
+  - target: $.paths['/api/auth/refresh-token'].post.responses['400']
+    update:
+      description: The token pair was rejected. The body has the same shape as a success response, with `success` set to `false`. Log in again.
