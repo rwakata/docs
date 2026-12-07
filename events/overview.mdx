@@ -20,7 +20,7 @@ New event types may be added later. Ignore event types you don't recognise and r
 
 ## Delivery channels
 
-Xente offers two channels. Both send the same payload with the same retries; they differ only in how Xente authenticates its requests to your endpoint. Choose the one that suits your server.
+Xente offers two channels. Both send the same payload with the same retries; they differ only in how Xente authenticates its requests to your endpoint. Credentials are optional: without them you still get every event, just with no auth header to check. Choose the one that suits your server.
 
 <CardGroup cols={2}>
   <Card title="Webhooks" icon="webhook">

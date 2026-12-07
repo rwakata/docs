@@ -14,6 +14,9 @@ Every endpoint that receives events should do four things, in this order.
     | IPN callbacks, `ApiKey` | `X-API-Key` |
     | IPN callbacks, `BasicAuth` | `Authorization: Basic <base64 of username:password>` |
     | IPN callbacks, `BearerToken` | `Authorization: Bearer <token>` |
+    | Webhooks with no custom headers, or IPN callbacks with `None` | Nothing to check |
+
+    If you didn't set credentials, events still arrive, but anyone who knows your URL could send a fake one. Before you act on an event, such as releasing goods, confirm the outcome with [Get transaction](/api-reference/transactions/get).
   </Step>
   <Step title="Skip duplicates">
     The same event can arrive more than once. If you've already processed its `eventId`, return `200` and stop. Store processed IDs in your database, not in memory.

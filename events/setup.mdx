@@ -18,9 +18,11 @@ Subscriptions are managed in the Xente portal at [connect.xente.co](https://conn
   <Step title="Choose a channel">
     Both channels deliver the same events. Pick the one that matches how your endpoint authenticates requests.
 
+    Credentials are optional on both channels: if you don't set any, you still receive every event, just without an auth header. We recommend setting them so your endpoint can tell real events from requests sent by someone else.
+
     <Tabs>
       <Tab title="Webhooks">
-        Add one or more custom headers that Xente sends with every event, for example `X-Webhook-Secret` with a long random value. Header names must start with `X-`, `Accept` or `Content-Language`. Other headers, including `Authorization`, are dropped. If your endpoint needs an `Authorization` header, use IPN callbacks.
+        Optionally add one or more custom headers that Xente sends with every event, for example `X-Webhook-Secret` with a long random value. Header names must start with `X-`, `Accept` or `Content-Language`. Other headers, including `Authorization`, are dropped. If your endpoint needs an `Authorization` header, use IPN callbacks.
       </Tab>
       <Tab title="IPN callbacks">
         Pick an auth method and enter the credentials you want Xente to use. You create these values; Xente stores them encrypted and sends them with every event so your endpoint can check them.
@@ -30,7 +32,7 @@ Subscriptions are managed in the Xente portal at [connect.xente.co](https://conn
         | `ApiKey` | A key you generate | `X-API-Key: <your key>` |
         | `BasicAuth` | `username:password` | `Authorization: Basic <base64 of username:password>` |
         | `BearerToken` | A token you generate | `Authorization: Bearer <your token>` |
-        | `None` | Nothing | No auth header. Not recommended. |
+        | `None` | Nothing | No auth header. Events are still delivered. Not recommended. |
       </Tab>
     </Tabs>
   </Step>
