@@ -28,7 +28,7 @@ actions:
       message:
         description: "Outcome of the call."
       correlationId:
-        description: "ID for tracing the request. Quote it when you contact support."
+        description: "Not set by the catalog endpoints. Always `null`."
   - target: $.components.schemas['ProductModelPagingModel','ProductItemModelPagingModel'].properties
     update:
       currentPage:
@@ -64,17 +64,17 @@ actions:
       currencyCode:
         description: "The product's currency, for example `UGX`."
       isActive:
-        description: "Whether the product is available."
+        description: "Whether the product is available. Lists include inactive products, so skip any where this is `false`."
       isExternal:
-        description: "Whether the product is fulfilled by an external provider."
+        description: "Whether the product is fulfilled by a third party outside Xente, such as a biller."
       sortOrder:
         description: "Display order of the product."
       productRegex:
-        description: "Regular expression that the customer reference (phone or account number) must match."
+        description: "Regular expression for the format of the customer reference, for example which phone prefixes belong to this network. A format check only: it doesn't confirm that the number is registered. Use [Validate beneficiary](/api-reference/products/validate) for that."
   - target: $.components.schemas.ProductItemModel.properties
     update:
       productItemId:
-        description: "The product item ID. Send it as `product.productItemId` (payouts) or `provider.providerItemId` (collections) when you create a transaction."
+        description: "The product item ID. Send it as `product.productItemId` when you create a payout, validate or get payout charges. Collections don't use product items; see [Supported payment methods](/start/supportedmethods) for the `providerItemId` values."
       name:
         description: "The name of the product item."
       category:
@@ -94,11 +94,11 @@ actions:
       longDescription:
         description: "Long description of the product item."
       productRegex:
-        description: "Regular expression that the customer reference must match."
+        description: "Regular expression for the format of the customer reference. A format check only; use [Validate beneficiary](/api-reference/products/validate) to confirm the account exists."
       isActive:
-        description: "Whether the product item is available."
+        description: "Whether the product item is available. Lists include inactive items, so skip any where this is `false`. Payouts with an inactive item fail with `productItem_invalid`."
       productItemCode:
-        description: "The provider's code for the item."
+        description: "The code the network, bank or biller uses for the item, for example a bank code."
       sortOrder:
         description: "Display order of the product item."
 
@@ -113,27 +113,36 @@ actions:
           sidebarTitle: List products
         content: |
           A product is a service such as MTN mobile money payouts, Airtel data bundles or NWSC water bills. Each product has one or more [product items](/api-reference/products/get-items), and you transact with a product item.
+
+          <Warning>
+            Send `countryCode=256`, `pageSize` and `pageNumber`. Without `countryCode` the list is always empty, and without `pageSize` or `pageNumber` the call fails with `400`.
+          </Warning>
+
+          The catalog is the same for every account. Inactive products are included, so check `isActive`.
   - target: $.paths['/api/products'].get.parameters[?@.name=='pageSize']
     update:
-      description: "The number of products per page."
+      required: true
+      description: "The number of products per page. Must be greater than 0."
   - target: $.paths['/api/products'].get.parameters[?@.name=='pageNumber']
     update:
+      required: true
       description: "The page to return, starting at 1."
   - target: $.paths['/api/products'].get.parameters[?@.name=='category']
     update:
       description: "Only return products in this category, for example `DATA` or `UTILITIES`."
   - target: $.paths['/api/products'].get.parameters[?@.name=='countryCode']
     update:
-      description: "Only return products for this country, as a dialling code, for example `256`."
+      required: true
+      description: "The country, as a dialling code. Use `256` for Uganda. If you leave it out, no products are returned."
   - target: $.paths['/api/products'].get.parameters[?@.name=='currencyCode']
     update:
       description: "Only return products in this currency, for example `UGX`."
   - target: $.paths['/api/products'].get.parameters[?@.name=='earlierDate']
     update:
-      description: "Only return products created on or after this date-time (ISO 8601)."
+      description: "With `laterDate`, only return products changed after this date-time (ISO 8601). Ignored unless you send both."
   - target: $.paths['/api/products'].get.parameters[?@.name=='laterDate']
     update:
-      description: "Only return products created on or before this date-time (ISO 8601)."
+      description: "With `earlierDate`, only return products changed up to this date-time (ISO 8601). Must be after `earlierDate` and not in the future, or the call fails with `400`."
   - target: $.paths['/api/products'].get.parameters[?@.name=='isExternal']
     update:
       description: "Only return external (`true`) or internal (`false`) products."
@@ -174,7 +183,7 @@ actions:
               productRegex: null
           previousPage: false
           nextPage: true
-        correlationId: 1f0c2a3b-4d5e-6f70-8192-a3b4c5d6e7f8
+        correlationId: null
 
   # --- GET /api/products/{productId} ----------------------------------------
   - target: $.paths['/api/products/{productId}'].get
@@ -185,13 +194,15 @@ actions:
         href: /api-reference/products/get
         metadata:
           sidebarTitle: Get product
+        content: |
+          If the product doesn't exist, the response is still `200`, with `code: -1` and `message` set to `Product Not Found` or `Product Is Deleted`. Check `code`, not the HTTP status.
   - target: $.paths['/api/products/{productId}'].get.parameters[?@.name=='productId']
     update:
       description: "The product ID, for example `AIRTELDATABUNDLESUG`."
   - target: $.paths['/api/products/{productId}'].get.responses['200'].content['application/json']
     update:
       example:
-        message: Product retrieved successfully
+        message: OK
         code: 0
         data:
           productId: AIRTELDATABUNDLESUG
@@ -206,7 +217,7 @@ actions:
           isExternal: true
           sortOrder: 0
           productRegex: "^((256|0)?((((200|(7(0|4|5)))(\\d{6}(\\d)?)))))$"
-        correlationId: 1f0c2a3b-4d5e-6f70-8192-a3b4c5d6e7f8
+        correlationId: null
 
   # --- GET /api/productitems ------------------------------------------------
   - target: $.paths['/api/productitems'].get
@@ -218,26 +229,35 @@ actions:
         metadata:
           sidebarTitle: List product items
         content: |
-          Use this to find the `productItemId` to send when you create a transaction, for example the data bundles available for a network.
+          Use this to find the `productItemId` to send when you create a payout, for example the data bundles available for a network or the banks you can transfer to.
+
+          <Warning>
+            Send `productId`, `pageSize` and `pageNumber`. Without `productId` the list is always empty. Find product IDs with [Get a list of products](/api-reference/products/get-list).
+          </Warning>
+
+          Inactive items are included, so check `isActive`.
   - target: $.paths['/api/productitems'].get.parameters[?@.name=='productId']
     update:
-      description: "Only return items for this product, for example `AIRTELDATABUNDLESUG`."
+      required: true
+      description: "The product whose items you want, for example `AIRTELDATABUNDLESUG`. If you leave it out, no items are returned."
   - target: $.paths['/api/productitems'].get.parameters[?@.name=='pageSize']
     update:
-      description: "The number of items per page."
+      required: true
+      description: "The number of items per page. Must be greater than 0."
   - target: $.paths['/api/productitems'].get.parameters[?@.name=='pageNumber']
     update:
+      required: true
       description: "The page to return, starting at 1."
   - target: $.paths['/api/productitems'].get.parameters[?@.name=='earlierDate']
     update:
-      description: "Only return items created on or after this date-time (ISO 8601)."
+      description: "With `laterDate`, only return items changed after this date-time (ISO 8601). Ignored unless you send both."
   - target: $.paths['/api/productitems'].get.parameters[?@.name=='laterDate']
     update:
-      description: "Only return items created on or before this date-time (ISO 8601)."
+      description: "With `earlierDate`, only return items changed up to this date-time (ISO 8601). Must be after `earlierDate` and not in the future, or the call fails with `400`."
   - target: $.paths['/api/productitems'].get.responses['200'].content['application/json']
     update:
       example:
-        message: Product items retrieved successfully
+        message: OK
         code: 0
         data:
           currentPage: 1
@@ -275,7 +295,7 @@ actions:
               sortOrder: 0
           previousPage: false
           nextPage: true
-        correlationId: 1f0c2a3b-4d5e-6f70-8192-a3b4c5d6e7f8
+        correlationId: null
 
   # --- GET /api/productitems/{productItemId} --------------------------------
   - target: $.paths['/api/productitems/{productItemId}'].get
@@ -286,13 +306,15 @@ actions:
         href: /api-reference/products/get-item
         metadata:
           sidebarTitle: Get product item
+        content: |
+          If the item doesn't exist, the response is still `200`, with `code: -1` and `message` set to `Product item Not Found` or `Product item Is Deleted`. Check `code`, not the HTTP status.
   - target: $.paths['/api/productitems/{productItemId}'].get.parameters[?@.name=='productItemId']
     update:
       description: "The product item ID, for example `AIRTELDATABUNDLESUG_24510766`."
   - target: $.paths['/api/productitems/{productItemId}'].get.responses['200'].content['application/json']
     update:
       example:
-        message: Product item retrieved successfully
+        message: OK
         code: 0
         data:
           productItemId: AIRTELDATABUNDLESUG_24510766
@@ -309,4 +331,4 @@ actions:
           isActive: true
           productItemCode: "24510766"
           sortOrder: 0
-        correlationId: 1f0c2a3b-4d5e-6f70-8192-a3b4c5d6e7f8
+        correlationId: null

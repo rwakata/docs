@@ -11,10 +11,10 @@ With the Xente API, you can collect mobile money in three steps.
 
 <Steps>
   <Step title="Check the fee">
-  Before you collect, check the fee with [Get collection charges](/api-reference/collections/charges). Collections must be at least UGX 1,000.
+  Before you collect, check the fee with [Get collection charges](/api-reference/collections/charges), passing the provider as `paymentItemId`. Collections must be at least UGX 1,000.
   </Step>
   <Step title="Post a mobile money collection">
-  [Post a mobile money collection](/api-reference/collections/mobilemoney/transactions/create). The customer gets a prompt on their phone to approve the payment.
+  [Post a mobile money collection](/api-reference/collections/mobilemoney/transactions/create) with `providerItemId` set to `MTNMOBILEMONEYUG` or `AIRTELMONEYUG` to match the customer's network. The customer gets a prompt on their phone to approve the payment.
   </Step>
   <Step title="Check the transaction status">
   <TransactionStatus noun="collection" />

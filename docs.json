@@ -126,7 +126,7 @@
             "icon": "boxes-stacked"
           },
           {
-            "group": "Validation",
+            "group": "Beneficiary validation",
             "openapi": {
               "source": "openapi/core-api.json",
               "overlays": [

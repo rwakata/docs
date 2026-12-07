@@ -1,36 +1,55 @@
 ---
 title: 'Supported payment methods'
-description: 'See all supported payment methods by Xente'
+description: 'The networks, banks and billers you can pay with, and the IDs to send'
 ---
-<Info>
-  The tabs below are a summary. For the current list of products available to your account, call [Get a list of products](/api-reference/products/get-list) and [Get a list of product items](/api-reference/products/get-items).
-</Info>
-
+All payment methods are in Uganda and in Ugandan shillings (UGX). Copy the IDs below into your requests. To confirm what's live, call [Get a list of product items](/api-reference/products/get-items) with the product's `productId`; the catalog is the same for every account.
 
 <Tabs>
   <Tab title="Mobile money" icon="mobile-screen">
-    | Operator     | Country   | Currency
-    | --------     | -------   |-------------
-    | MTN          | Uganda    | UGX
-    | Airtel       | Uganda    | UGX
+    | Network | Payouts: `productItemId` | Collections: `providerItemId` |
+    | ------- | ------------------------ | ----------------------------- |
+    | MTN | `MTNMOBILEMONEYPAYOUTUG_MTNMOBILEMONEYPAYOUTUG` | `MTNMOBILEMONEYUG` |
+    | Airtel | `AIRTELMOBILEMONEYPAYOUTUG_AIRTELMOBILEMONEYPAYOUTUG` | `AIRTELMONEYUG` |
+
+    Collection providers aren't product items, so they don't appear in the product endpoints. Send them as `provider.providerItemId` when you [collect mobile money](/collect-payments/mobilemoney), and as `paymentItemId` on [Get collection charges](/api-reference/collections/charges).
   </Tab>
   <Tab title="Banks" icon="building-columns">
-    | Bank                    | Country   | Currency
-    | ----------------------- | -------   |-------------
-    | Stanbic Bank            | Uganda    | UGX
-    | Equity Bank             | Uganda    | UGX
-    | Standard Chartered Bank | Uganda    | UGX
-    | dfcu Bank               | Uganda    | UGX
-    | Centenary Bank          | Uganda    | UGX
-    | GTBank                  | Uganda    | UGX
-    | Ecobank                 | Uganda    | UGX
+    Send the bank's ID as `product.productItemId` when you [make a bank transfer](/make-payments/bank).
+
+    | Bank | `productItemId` |
+    | ---- | --------------- |
+    | ABC Bank | `ABC` |
+    | Absa Bank Uganda Ltd | `ABSA` |
+    | Bank of Africa | `BOAU` |
+    | Bank of Baroda | `BOB` |
+    | Bank of India | `BOI` |
+    | Cairo Bank Uganda | `CBU` |
+    | Centenary Bank | `CENT` |
+    | DFCU Bank | `DFCU` |
+    | Diamond Trust Bank | `DTB` |
+    | Ecobank | `ECO` |
+    | Equity Bank Uganda Ltd | `EQU` |
+    | EXIM Bank | `EXIM` |
+    | Finance Trust Bank | `FTB` |
+    | Guaranty Trust Bank | `GTB` |
+    | Housing Finance Bank | `HFB` |
+    | I&M Bank Uganda Ltd | `IMBUL` |
+    | Kenya Commercial Bank | `KCB` |
+    | NCBA Bank | `NCBA` |
+    | Opportunity Bank | `OPB` |
+    | Post Bank Uganda | `PBU` |
+    | Standard Chartered Bank | `STAN` |
+    | Stanbic Bank | `STANBIC` |
+    | Tropical Bank | `TB` |
+    | United Bank for Africa | `UBA` |
+    | Uganda Development Bank | `UDB` |
+    | UGAFODE MFI | `UMFI` |
   </Tab>
   <Tab title="Airtime" icon="phone">
-    | Telecom             | Country   | Currency
-    | ------------------- | -------   |-------------
-    | MTN                 | Uganda    | UGX
-    | Airtel              | Uganda    | UGX
-    | Uganda Telecom      | Uganda    | UGX
+    | Network | `productItemId` |
+    | ------- | --------------- |
+    | MTN | `MTNAIRTIMEUG_MTNAIRTIMEUG` |
+    | Airtel | `AIRTELAIRTIMEUG_AIRTELAIRTIMEUG` |
   </Tab>
   <Tab title="Data" icon="wifi">
     | Telecom             | Country   | Currency
@@ -40,6 +59,8 @@ description: 'See all supported payment methods by Xente'
     | Uganda Telecom      | Uganda    | UGX
     | Roke Telecom        | Uganda    | UGX
     | Zuku                | Uganda    | UGX
+
+    Each network has many bundles. List them with [Get a list of products](/api-reference/products/get-list) (`category=DATA`) and then [Get a list of product items](/api-reference/products/get-items).
   </Tab>
   <Tab title="Bills" icon="file-invoice">
     | Vendor              | Country   | Currency
@@ -48,5 +69,18 @@ description: 'See all supported payment methods by Xente'
     | Yaka                | Uganda    | UGX
     | URA                 | Uganda    | UGX
     | SafeBoda            | Uganda    | UGX
+
+    Find the IDs with [Get a list of products](/api-reference/products/get-list) and [Get a list of product items](/api-reference/products/get-items).
   </Tab>
 </Tabs>
+
+## Checking phone numbers
+
+There are two checks, and they do different jobs:
+
+| Check | What it tells you | Where it runs |
+| ----- | ----------------- | ------------- |
+| `productRegex` | The number has the right format for the network, for example an MTN prefix. Use it to choose between MTN and Airtel. | On your side, no API call. Get the pattern once with [Get a product](/api-reference/products/get). |
+| [Validate beneficiary](/api-reference/products/validate) | The account exists with the network, bank or biller, and who it belongs to (`customerName`). | A live call to MTN, Airtel, the bank or the biller, before each payout. |
+
+A number can match `productRegex` and still not be registered, so always validate before you pay. The examples in these docs use the international format without the `+`, for example `256772000000`.

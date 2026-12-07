@@ -13,7 +13,7 @@ With Xente, you have a single API to make payments to:
 Every payout follows the same flow:
 
 1. Find the <Tooltip tip="The ID of what you pay with: a mobile network, bank, bundle or biller. See the Glossary." cta="Glossary" href="/start/glossary">`productItemId`</Tooltip> with [Get a list of products](/api-reference/products/get-list) and [Get a list of product items](/api-reference/products/get-items).
-2. [Validate](/api-reference/products/validate) the beneficiary's phone, account or meter number.
+2. [Validate the beneficiary](/api-reference/products/validate) with the network, bank or biller: confirm the phone, account or meter number exists and check the holder's name.
 3. Optionally, check the fee with [Get payout charges](/api-reference/transactions/charges).
 4. Post the transaction. A `201` response means it was accepted, not that it has completed.
 5. Check the final status with [Get transaction](/api-reference/transactions/get) or [Get transaction by RequestId](/api-reference/transactions/get-request-id).

@@ -11,7 +11,7 @@ description: 'IDs and terms used across the Xente API'
 | `userId` | The numeric ID of the user your application acts for | [Login](/api-reference/auth/login) |
 | `productId` | [Get a list of products](/api-reference/products/get-list), for example `MTNMOBILEMONEYPAYOUTUG` | Finding product items. Not used when you create a transaction. |
 | `productItemId` | [Get a list of product items](/api-reference/products/get-items), for example `MTNMOBILEMONEYPAYOUTUG_MTNMOBILEMONEYPAYOUTUG` | Choosing what to pay with: the network, bank, bundle or biller. Required on payouts, validation and payout charges. |
-| `providerItemId` | [Get a list of product items](/api-reference/products/get-items), for example `AIRTELMONEYUG_AIRTELMONEYUG` | Choosing the provider for a mobile money collection. |
+| `providerItemId` | `MTNMOBILEMONEYUG` or `AIRTELMONEYUG`. See [Supported payment methods](/start/supportedmethods). Not returned by the product endpoints. | Choosing the network for a mobile money collection. |
 | `paymentItemId` | The same value as `providerItemId` | The query parameter name on [Get collection charges](/api-reference/collections/charges). |
 | `requestId` | You generate it, ideally a UUID | Identifying your transaction. Must be unique across Xente. Prevents paying twice. |
 | `batchId` | You choose it | Grouping transactions, for example a payroll run. |
@@ -30,7 +30,9 @@ description: 'IDs and terms used across the Xente API'
 | **Collection** | Money requested from a customer's mobile money wallet into your account. Sent with `type: CREDIT` and listed as `DEPOSIT`. |
 | **Product** | A service you can pay for, such as MTN Mobile Money payouts or National Water bills. |
 | **Product item** | A specific option within a product, such as one bank or one data bundle. Items with `isAmountFixed: true` have a set price. |
-| **Validation** | Checking a phone, account or meter number with the provider before you pay. See [Validate](/api-reference/products/validate). |
+| **Provider** | In this API, the mobile money network you collect with, set by `provider.providerItemId` (`MTNMOBILEMONEYUG` or `AIRTELMONEYUG`). Errors such as `Payment provider Not Found` refer to this. These docs say "network, bank or biller" for the institution that holds a beneficiary's account. |
+| **Validation** | A live check with the network (MTN or Airtel), bank or biller that a phone, account or meter number exists, returning the holder's name. See [Validate beneficiary](/api-reference/products/validate). |
+| **`productRegex`** | A pattern on each product for the format of a customer reference, such as the phone prefixes of a network. Checked on your side; it doesn't confirm the account exists. See [Checking phone numbers](/start/supportedmethods#checking-phone-numbers). |
 | **Event** | A notification Xente sends to your server when a transaction completes (`transaction.completed`) or fails (`transaction.failed`). See [Events](/events/overview). |
 | **Webhooks** | An Events channel where you set a secret header that Xente sends with every event. |
 | **IPN callbacks** | An Events channel where you set an API key, Basic auth or Bearer token credentials, and Xente sends them in a standard auth header with every event. Not the same as the old IPN service, which Events replaced. |

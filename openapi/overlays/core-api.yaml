@@ -112,7 +112,7 @@ actions:
       id:
         description: "Optional and not used. `providerItemId` identifies the provider."
       providerItemId:
-        description: "The provider item, for example `AIRTELMONEYUG_AIRTELMONEYUG`. Find it with [Get a list of product items](/api-reference/products/get-items)."
+        description: "The mobile money provider: `MTNMOBILEMONEYUG` for MTN or `AIRTELMONEYUG` for Airtel. See [Supported payment methods](/start/supportedmethods)."
   - target: $.components.schemas['AirtimeDataMomoBeneficiaryBeneficiary','BankTransferBeneficiaryBeneficiary','UtilityBillBeneficiaryBeneficiary'].properties
     update:
       id:
@@ -263,11 +263,11 @@ actions:
         description: "The paying customer's phone number."
   - target: $.components.schemas.ProductValidationResponse
     update:
-      description: "What the provider returned for the customer reference. Check `isValid`: an invalid reference still returns `code: 0`."
+      description: "What the network, bank or biller returned for the customer reference. Check `isValid`: an invalid reference still returns `code: 0`."
       properties:
         isValid:
           type: boolean
-          description: "`true` if the provider accepted the customer reference. Don't send the transaction if this is `false`."
+          description: "`true` if the network, bank or biller found the account. Don't send the transaction if this is `false`."
         customerName:
           type: string
           description: "The account holder's name. Show it to your user to confirm before paying."
@@ -276,13 +276,13 @@ actions:
           description: "The customer reference you sent."
         customerPhone:
           type: string
-          description: "The customer's phone number, if the provider returns one."
+          description: "The customer's phone number, if returned."
         customerEmail:
           type: string
-          description: "The customer's email address, if the provider returns one."
+          description: "The customer's email address, if returned."
         customerType:
           type: string
-          description: "The customer type, if the provider returns one."
+          description: "The customer type, if returned."
         amount:
           type: number
           description: "The amount, or the item's fixed amount."
@@ -291,13 +291,13 @@ actions:
           description: "`True` or `False`, as a string. `True` means the item has a fixed amount."
         surcharge:
           type: string
-          description: "Any surcharge from the provider, as a string."
+          description: "Any surcharge from the network, bank or biller, as a string."
         outStandingBalance:
           type: number
           description: "The outstanding balance on the customer's account, for bills."
         responseMessage:
           type: string
-          description: "The provider's message."
+          description: "The message from the network, bank or biller."
         productId:
           type: string
           description: "The product ID."
@@ -636,11 +636,11 @@ actions:
           accountId: 6
           amount: 50000
           currencyCode: UGX
-          paymentItemId: AIRTELMONEYUG_AIRTELMONEYUG
+          paymentItemId: AIRTELMONEYUG
           fee: 1500
   - target: $.paths['/api/transactions/collections/charges'].get.parameters[?@.name=='paymentItemId']
     update:
-      description: "The provider item you plan to collect with, for example `AIRTELMONEYUG_AIRTELMONEYUG`. This parameter is called `paymentItemId`, not `productItemId`."
+      description: "The provider you plan to collect with: `MTNMOBILEMONEYUG` or `AIRTELMONEYUG`. This parameter is called `paymentItemId`, not `productItemId`."
   - target: $.paths['/api/transactions/collections/charges'].get.parameters[?@.name=='amount']
     update:
       description: "The amount you plan to collect."
@@ -648,17 +648,34 @@ actions:
   # --- POST /api/products/validation ----------------------------------------
   - target: $.paths['/api/products/validation'].post
     update:
-      summary: Validate product and beneficiary
-      description: "Check a phone number, account or meter number before you send a transaction."
+      summary: Validate a beneficiary
+      description: "Check with the network, bank or biller that a phone number, bank account or meter number exists, and get the account holder's details, before you send a payout."
       x-mint:
         href: /api-reference/products/validate
         metadata:
-          sidebarTitle: Validate
+          sidebarTitle: Validate beneficiary
         content: |
-          Call this before a payout to confirm that the customer reference is valid for the product. Show the returned details, such as `customerName`, to your user before you send the transaction.
+          This is a live check with the institution that holds the account: the mobile network (MTN or Airtel), the bank or the biller. Xente asks it whether the account exists and returns the details it holds, such as `customerName`. Show those details to your user and let them confirm before you send the payout.
+
+          Xente also checks the product item you send: that it exists and that its product is active.
+
+          <Note>
+            **Not the same as `productRegex`.** The `productRegex` on a [product](/api-reference/products/get) only checks the *format* of a phone number on your side, for example that it's an MTN number. It doesn't contact the network, so it can't tell you whether the number is registered or who owns it. Use `productRegex` to pick the right network, then this endpoint to confirm the account.
+          </Note>
+
+          ## Reading the result
+
+          | Response | Meaning |
+          | -------- | ------- |
+          | `200`, `code: 0`, `isValid: true` | The network, bank or biller found the account. Confirm `customerName` with your user, then send. |
+          | `200`, `code: 0`, `isValid: false` | The network, bank or biller doesn't recognise the reference. Don't send. |
+          | `200`, `code: -1`, `Sorry Product Details Not Found!` | No answer came back from the network, bank or biller. Don't send; try again later. |
+          | `200`, `code: -1`, `The Product -{id} Is Not Active` | The product is switched off. Pick another or contact support. |
+          | `400`, `Product Item Not Found` or `Product Not Found` | Check `productItemId` in [Supported payment methods](/start/supportedmethods). |
+          | `400`, `Amount and customer reference are required fields` | Send `amount` and `customerReference`. |
 
           <Warning>
-            Check `data.isValid`. A reference the provider rejects still returns `200` with `code: 0` and `isValid: false`.
+            Always check `code` and then `data.isValid`. Most failures still return HTTP `200`.
           </Warning>
   - target: $.paths['/api/products/validation'].post.requestBody.content['application/json']
     update:
@@ -918,7 +935,7 @@ actions:
           Request a payment from a customer's mobile money wallet into your Xente account. The customer approves the payment on their phone.
 
           <Note>
-            Collections use a `provider` object where payouts use `product`. Get the `providerItemId` from [Get a list of product items](/api-reference/products/get-items). Check the fee first with [Get collection charges](/api-reference/collections/charges).
+            Collections use a `provider` object where payouts use `product`. Set `providerItemId` to `MTNMOBILEMONEYUG` or `AIRTELMONEYUG` to match the customer's network. These aren't product items, so they don't appear in [Get a list of product items](/api-reference/products/get-items). Check the fee first with [Get collection charges](/api-reference/collections/charges).
           </Note>
 
           A `201` response means the collection was accepted for processing, not that it has completed. Check the final status with [Get transaction](/api-reference/transactions/get).
@@ -932,7 +949,7 @@ actions:
         message: Order 1234
         metadata: "{\"orderId\":\"1234\"}"
         provider:
-          providerItemId: AIRTELMONEYUG_AIRTELMONEYUG
+          providerItemId: AIRTELMONEYUG
         beneficiary:
           id: CUST_1
           name: Jane Doe

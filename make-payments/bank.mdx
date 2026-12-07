@@ -11,7 +11,7 @@ With the Xente API, you can transfer funds to bank accounts in three steps.
 
 <Steps>
   <Step title="Verify the bank account">
-  To make sure you're sending money to the right account, first [validate](/api-reference/products/validate) the bank account number. Check that `isValid` is `true` and confirm the `customerName` that comes back. Find the bank's <Tooltip tip="Each bank is a product item. Its ID tells Xente which bank to pay." cta="Glossary" href="/start/glossary">`productItemId`</Tooltip> with [Get a list of product items](/api-reference/products/get-items).
+  To make sure you're sending money to the right account, first [validate](/api-reference/products/validate) the bank account number. Check that `isValid` is `true` and confirm the `customerName` that comes back. Find the bank's <Tooltip tip="Each bank is a product item. Its ID tells Xente which bank to pay." cta="Glossary" href="/start/glossary">`productItemId`</Tooltip> in [Supported payment methods](/start/supportedmethods), or with [Get a list of product items](/api-reference/products/get-items).
   </Step>
   <Step title="Post a bank transfer transaction">
   Once you've confirmed the account, [post a bank transfer transaction](/api-reference/banktransfers/transactions/create).
