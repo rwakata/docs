@@ -1,0 +1,65 @@
+---
+title: 'Transaction status and retries'
+sidebarTitle: 'Status and retries'
+description: 'Track transactions to completion and retry safely'
+---
+Payouts and collections are processed asynchronously. A `201` response means Xente accepted the transaction, not that the money has moved.
+
+## Status lifecycle
+
+| Status       | Final? | Meaning |
+| ------------ | ------ | ------- |
+| `PROCESSING` | No     | Accepted and in progress. Every new transaction starts here. |
+| `COMMITTED`  | Yes    | Completed successfully. |
+| `FAILED`     | Yes    | Did not complete. `statusMessage` gives the reason. |
+| `REVERSED`   | Yes    | Your account was debited but the provider couldn't complete the payment, so the money was returned to your account. |
+
+A `COMMITTED` transaction is never reversed later. The API also lists `ENQUEUED` and `CANCELLED`, but transactions created through the API don't use them.
+
+Some problems are only found after the `201`. The transaction then moves to `FAILED`, for example when:
+
+- your account doesn't have enough balance,
+- your account requires approval for payouts and the approval is rejected,
+- your plan doesn't allow the product.
+
+<Note>
+  If your account requires transaction approval, a payout stays `PROCESSING` until someone with approval rights on your account approves it. Collections never need approval.
+</Note>
+
+## Check the status
+
+Poll [Get transaction](/api-reference/transactions/get) with the `transactionId` from the `201` response, or [Get transaction by RequestId](/api-reference/transactions/get-request-id) with your own `requestId`.
+
+<Steps>
+  <Step title="Wait before the first check">
+    Wait about 10 seconds before the first check.
+  </Step>
+  <Step title="Back off between checks">
+    Double the wait after each check, up to a few minutes between checks.
+  </Step>
+  <Step title="Stop at a final status">
+    Stop polling once the status is `COMMITTED`, `FAILED` or `REVERSED`. If a transaction stays `PROCESSING` for a long time, contact support with the `transactionId`.
+  </Step>
+</Steps>
+
+Xente can also notify your server when a transaction completes, through Instant Payment Notifications (IPN), which are set up and documented separately.
+
+## Retry safely
+
+Every transaction needs a `requestId` that has never been used before. Xente rejects a repeated `requestId` with `400` and status `requestid_duplicate`, so the same `requestId` can never pay twice.
+
+<Warning>
+  `requestId` must be unique across all of Xente, not only within your account. Generate a UUID for each transaction and store it before you send the request.
+</Warning>
+
+If a create request times out or you don't get a response:
+
+1. Call [Get transaction by RequestId](/api-reference/transactions/get-request-id) with the same `requestId`.
+2. If the transaction exists, track it as normal. Don't send it again.
+3. If the response is `Transaction not found` (`200` with `code: -1`), resend the request with the **same** `requestId`. If the first request did arrive in the meantime, the resend is rejected as a duplicate rather than paying twice.
+
+Never retry a timed-out payout with a new `requestId` until you've confirmed that the original doesn't exist.
+
+## Check the response code
+
+Some failures return HTTP `200` with `code: -1`, for example an unsupported `type` or a server error while creating the transaction. Check `code` as well as the HTTP status. See [Errors](/api-reference/errors).

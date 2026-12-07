@@ -7,11 +7,11 @@ To secure your application, you need to authenticate and authorize all your API 
 
 ## Step 1: Get your application credentials
 
-You need your `appKey` and `appPassword`. Find them under the "Applications" menu in the [portal](https://app.xente.co/).
+You need your `appKey` and `appPassword`. Find them under the "Applications" menu in the [portal](https://connect.xente.co/).
 
 ## Step 2: Select a user to delegate transaction permissions
 
-API calls are made on behalf of a user who has the permissions to carry out the transactions. Choose that user under the "Applications" menu, in the "Auth Users" section, and note their numeric user ID.
+API calls are made on behalf of a user on your Xente account. Choose that user under the "Applications" menu, in the "Auth Users" section, and note their numeric user ID. Login fails with `Invalid username or password` if `userId` is missing or isn't a user on the application's account.
 
 ## Step 3: Authenticate your application
 
@@ -36,15 +36,16 @@ If authentication succeeds, the response contains:
 
 | Key          | Type    | Description
 | ------------ | ------- | -------------
-| token        | string  | Access token for authenticating subsequent API calls
+| success      | boolean | `true` when login succeeded
+| token        | string  | Access token for the API calls that follow
 | refreshToken | string  | Used to get a new token without logging in again. Returned when `includeRefereshToken` is `true`
-| success      | boolean | Whether authentication succeeded
-| message      | string  | A description of the outcome
-| status       | string  | The status of the request
-| user         | object  | The delegated user
+
+If login fails, `success` is `false` and `status` and `message` say why. See [Errors](/api-reference/errors#authentication-errors).
 
 <Info>
-  The access token is valid for 60 minutes. Cache it and reuse it until it expires, then call the [refresh token endpoint](/api-reference/auth/refresh-token) or log in again.
+  The access token is valid for 60 minutes. The response has no expiry field, so note the time you logged in (or read the token's `exp` claim). Reuse the token until it expires, then log in again or [refresh it](/api-reference/auth/refresh-token).
+
+  Refresh only works after the access token has expired, and the refresh token itself expires 90 minutes after login. For most integrations, logging in again when the token expires is simpler.
 </Info>
 
 ## Step 4: Authorize your API calls
@@ -58,9 +59,9 @@ curl --request GET 'https://api.xente.co/api/accounts' \
 
 ### Important notes on authentication
 
-1. **App Key and App Password**: Find your App Key and App Password under Applications in the [portal](https://app.xente.co/).
+1. **App Key and App Password**: Find your App Key and App Password under Applications in the [portal](https://connect.xente.co/).
 2. **Keep your credentials safe**: You can only view your App Key and App Password once. Don't commit them to Git or share them.
-3. **User delegation**: Select the user who will be delegated to make API requests under Applications in the [portal](https://app.xente.co/). Transactions are processed according to that user's permissions.
-4. **Whitelisting**: Whitelist your application's IP address in the [portal](https://app.xente.co/).
+3. **User delegation**: Select the user who will be delegated to make API requests under Applications in the [portal](https://connect.xente.co/). Transactions are processed according to that user's permissions.
+4. **Whitelisting**: Add the public IPv4 address of every server that calls the API to your application in the [portal](https://connect.xente.co/). Addresses must match exactly; ranges aren't supported. Calls from other addresses fail with `403`.
 5. **HTTPS**: All API requests must be made over HTTPS.
 6. **Unauthenticated requests** fail with `401 Unauthorized`.

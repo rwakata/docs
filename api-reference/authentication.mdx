@@ -26,13 +26,13 @@ curl --request POST 'https://api.xente.co/api/auth/login' \
 Authorization: Bearer <token>
 ```
 
-3. When the token expires, get a new one from the [refresh token endpoint](/api-reference/auth/refresh-token) or log in again.
+3. The token is valid for 60 minutes. When it expires, log in again or use the [refresh token endpoint](/api-reference/auth/refresh-token). Refresh only works after the token has expired and within 90 minutes of login.
 
 ### Important notes on authentication
 
-1. **App Key and App Password**: Find your App Key and App Password under Applications in the [portal](https://app.xente.co/).
+1. **App Key and App Password**: Find your App Key and App Password under Applications in the [portal](https://connect.xente.co/).
 2. **Keep your credentials safe**: You can only view your App Key and App Password once. Don't commit them to Git or share them.
-3. **User delegation**: `userId` is the numeric ID of the user you delegated to make API requests, chosen under Applications in the [portal](https://app.xente.co/). Transactions are processed according to that user's permissions.
-4. **Whitelisting**: Whitelist your application's IP address in the [portal](https://app.xente.co/).
+3. **User delegation**: `userId` is the numeric ID of the user you delegated to make API requests, chosen under Applications in the [portal](https://connect.xente.co/). Transactions are processed according to that user's permissions.
+4. **Whitelisting**: Add the public IPv4 address of every server that calls the API to your application in the [portal](https://connect.xente.co/). Ranges aren't supported. Calls from other addresses fail with `403`.
 5. **HTTPS**: All API requests must be made over HTTPS.
-6. **Unauthenticated requests** fail with `401 Unauthorized`. Requests that use any scheme other than `Bearer` (for example `Token`) also fail with `401`.
+6. **Unauthenticated requests** fail with `401 Unauthorized` and an empty body. Requests that use any scheme other than `Bearer` (for example `Token`) also fail with `401`.

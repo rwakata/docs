@@ -44,40 +44,73 @@ actions:
   - target: $.components.schemas['AirtimeDataMomoBeneficiaryTransactionRequest','BankTransferBeneficiaryTransactionRequest','UtilityBillBeneficiaryTransactionRequest','AirtimeDataMomoBeneficiaryCollectionTransactionRequest'].properties
     update:
       requestId:
-        description: "Your own unique ID for this transaction. Use a new value for every transaction, and use it to look the transaction up later with [Get transaction by RequestId](/api-reference/transactions/get-request-id)."
+        description: "Your own unique ID for this transaction, up to 64 characters. It must be unique across Xente, so use a UUID. A request with a `requestId` that has been used before is rejected with `400` and status `requestid_duplicate`. Use it to look the transaction up with [Get transaction by RequestId](/api-reference/transactions/get-request-id)."
+        maxLength: 64
       batchId:
-        description: "Your ID for a group of transactions, for example a bulk payment run."
-      accountNumber:
-        description: "The Xente account to use."
+        description: "Your ID for a group of transactions, for example a bulk payment run. 4 to 512 characters."
+        minLength: 4
+        maxLength: 512
       amount:
-        description: "The amount, in the product's currency."
+        description: "The amount in UGX. Payouts must be between 500 and 200,000,000. Collections must be at least 1,000."
+      type:
+        description: "Must be `DEBIT` for payouts and `CREDIT` for collections. Any other value fails with `Transaction Type not supported at the moment`."
       message:
-        description: "A note to record with the transaction."
+        description: "A note recorded with the transaction, 1 to 150 characters."
+        minLength: 1
+        maxLength: 150
       metadata:
-        description: "Your own reference data, stored with the transaction as a string."
+        description: "Your own reference data, stored with the transaction. Send it as a string. To store structured data, send it as serialized JSON text; a JSON object is rejected with `400`."
       beneficiary:
         description: "Who the transaction is for."
+  - target: $.components.schemas['AirtimeDataMomoBeneficiaryTransactionRequest','BankTransferBeneficiaryTransactionRequest','UtilityBillBeneficiaryTransactionRequest']
+    update:
+      required: [requestId, batchId, accountNumber, amount, type, message, product, beneficiary]
+  - target: $.components.schemas.AirtimeDataMomoBeneficiaryCollectionTransactionRequest
+    update:
+      required: [requestId, batchId, amount, type, message, provider, beneficiary]
+  - target: $.components.schemas['RequestProduct']
+    update:
+      required: [productItemId]
+  - target: $.components.schemas['RequestProvider']
+    update:
+      required: [providerItemId]
+  - target: $.components.schemas['AirtimeDataMomoBeneficiaryBeneficiary','BankTransferBeneficiaryBeneficiary','UtilityBillBeneficiaryBeneficiary']
+    update:
+      required: [data]
+  - target: $.components.schemas['AirtimeDataMomoBeneficiary']
+    update:
+      required: [phoneNumber]
+  - target: $.components.schemas['BankTransferBeneficiary']
+    update:
+      required: [bankAccount, bankName]
+  - target: $.components.schemas['UtilityBillBeneficiary']
+    update:
+      required: [customerReference]
   - target: $.components.schemas['AirtimeDataMomoBeneficiaryTransactionRequest','BankTransferBeneficiaryTransactionRequest','UtilityBillBeneficiaryTransactionRequest'].properties
     update:
+      accountNumber:
+        description: "An account code from your chart of accounts in Xente, used to categorise the payout, for example an expense code. It must not be empty. It does not choose the Xente account: payouts always come from the account your token belongs to."
       product:
         description: "The product to pay with. Find it with [Get a list of products](/api-reference/products/get-list) and [Get a list of product items](/api-reference/products/get-items)."
   - target: $.components.schemas.AirtimeDataMomoBeneficiaryCollectionTransactionRequest.properties
     update:
       provider:
         description: "The provider to collect with. Collections use `provider` where payouts use `product`."
+      accountNumber:
+        description: "Optional. An account code from your chart of accounts in Xente, used to categorise the collection. Collections always go to the account your token belongs to."
   - target: $.components.schemas.TransactionType
     update:
-      description: "Send `DEBIT` for payouts and `CREDIT` for collections."
+      description: "In requests, send `DEBIT` for payouts and `CREDIT` for collections."
   - target: $.components.schemas.RequestProduct.properties
     update:
       id:
-        description: "The product ID, for example `MTNMOBILEMONEYPAYOUTUG`."
+        description: "Optional and not used. `productItemId` identifies the product."
       productItemId:
         description: "The product item, for example `MTNMOBILEMONEYPAYOUTUG_MTNMOBILEMONEYPAYOUTUG`."
   - target: $.components.schemas.RequestProvider.properties
     update:
       id:
-        description: "The provider's product ID, for example `AIRTELMONEYUG`."
+        description: "Optional and not used. `providerItemId` identifies the provider."
       providerItemId:
         description: "The provider item, for example `AIRTELMONEYUG_AIRTELMONEYUG`. Find it with [Get a list of product items](/api-reference/products/get-items)."
   - target: $.components.schemas['AirtimeDataMomoBeneficiaryBeneficiary','BankTransferBeneficiaryBeneficiary','UtilityBillBeneficiaryBeneficiary'].properties
@@ -101,13 +134,13 @@ actions:
       bankAccount:
         description: "The beneficiary's bank account number."
       bankName:
-        description: "The bank that holds the account."
+        description: "The bank that holds the account. Required, but Xente takes the bank from the product item, so make sure `productItemId` is the right bank."
   - target: $.components.schemas.UtilityBillBeneficiary.properties
     update:
       customerReference:
         description: "The customer's account or meter number with the biller."
       area:
-        description: "The service area. Required for National Water (NWSC) bills, optional for electricity."
+        description: "Not used when paying. Send the area to [Validate](/api-reference/products/validate) instead, where National Water (NWSC) bills need it."
   - target: $.components.schemas.TransactionResponse.properties
     update:
       requestId:
@@ -117,11 +150,11 @@ actions:
       transactionId:
         description: "Xente's unique ID for the transaction (UUID). Use it with [Get transaction](/api-reference/transactions/get)."
       status:
-        description: "The current status, usually `PROCESSING`."
+        description: "The status at creation. Always `PROCESSING`."
       message:
         description: "A description of the current status."
       createdOn:
-        description: "When the transaction was created, for example `2/27/2024 2:06:41 PM`."
+        description: "When the transaction was created, for example `2/27/2024 2:06:41 PM`. This is not ISO 8601 and its format can change, so treat it as display text."
   - target: $.components.schemas.TransactionModel.properties
     update:
       id:
@@ -131,7 +164,7 @@ actions:
       batchId:
         description: "The `batchId` you sent, if any."
       accountNumber:
-        description: "The Xente account the transaction belongs to."
+        description: "Your Xente account number."
       name:
         description: "Name of the person or business that made the transaction."
       currency:
@@ -139,11 +172,11 @@ actions:
       amount:
         description: "Amount of the transaction. Debits (payouts) are negative."
       type:
-        description: "The type of transaction, for example `DEBIT` for payouts or `CREDIT` for collections."
+        description: "`PAYOUT` for payouts and `DEPOSIT` for collections and other money received."
       status:
-        description: "The transaction status. `ENQUEUED` and `PROCESSING` are in progress. `COMMITTED` means it succeeded. `FAILED`, `REVERSED` and `CANCELLED` are also final."
+        description: "`PROCESSING` means the transaction is in progress. `COMMITTED` means it succeeded. `FAILED` and `REVERSED` mean it did not, and are final. See [Transaction status](/start/transactions)."
       statusMessage:
-        description: "A description of the status."
+        description: "A description of the status. For `FAILED` transactions it gives the reason, for example insufficient balance."
       product:
         description: "The product used for the transaction."
       beneficiary:
@@ -180,10 +213,32 @@ actions:
         description: "`true` if there is a page after this one."
   - target: $.components.schemas.TransactionStatus
     update:
-      description: "`ENQUEUED` and `PROCESSING` are in progress. `COMMITTED` means the transaction succeeded. `FAILED`, `REVERSED` and `CANCELLED` are also final."
+      description: "`PROCESSING` means the transaction is in progress. `COMMITTED` means it succeeded. `FAILED` and `REVERSED` mean it did not, and are final. See [Transaction status](/start/transactions)."
   - target: $.components.schemas.PricingModel
     update:
-      description: "The pricing for the transaction, including the fee that will be charged."
+      description: "The fee for the transaction."
+      properties:
+        accountId:
+          type: integer
+          description: "Your Xente account number."
+        amount:
+          type: number
+          description: "The amount you asked about."
+        currencyCode:
+          type: string
+          description: "The currency, for example `UGX`."
+        productItemId:
+          type: string
+          description: "Payout charges only. The product item you asked about."
+        paymentItemId:
+          type: string
+          description: "Collection charges only. The provider item you asked about."
+        value:
+          type: number
+          description: "Payout charges only. The transaction value."
+        fee:
+          type: number
+          description: "The fee Xente charges for the transaction."
   - target: $.components.schemas.ProductValidationRequest.properties
     update:
       productItemId:
@@ -191,28 +246,71 @@ actions:
       customerReference:
         description: "The phone number, bank account number or biller account number to check."
       amount:
-        description: "The amount you plan to send. Providers have different minimum and maximum amounts."
+        description: "The amount you plan to send. For items with a fixed amount, the item's amount is used instead."
       area:
         description: "The service area. Needed for National Water (NWSC) bills."
       bouquetCode:
-        description: "The TV bouquet code, for pay-TV bills."
+        description: "Not used. Xente takes this from the product item, so choose the right `productItemId` instead."
       bundleCode:
-        description: "The bundle code, for internet bundles."
+        description: "Not used. Xente takes this from the product item, so choose the right `productItemId` instead."
       bankCode:
-        description: "The bank code, for bank transfers."
+        description: "Not used. Xente takes this from the product item, so choose the right `productItemId` instead."
       swiftCode:
-        description: "The bank's SWIFT code, for bank transfers."
+        description: "Not used. Xente takes this from the product item, so choose the right `productItemId` instead."
       phoneNumber:
         description: "The beneficiary's phone number, where the product needs one in addition to `customerReference`."
       customerPhone:
         description: "The paying customer's phone number."
   - target: $.components.schemas.ProductValidationResponse
     update:
-      description: "Details returned by the provider for the customer reference, such as the account holder's name. The fields depend on the product."
+      description: "What the provider returned for the customer reference. Check `isValid`: an invalid reference still returns `code: 0`."
+      properties:
+        isValid:
+          type: boolean
+          description: "`true` if the provider accepted the customer reference. Don't send the transaction if this is `false`."
+        customerName:
+          type: string
+          description: "The account holder's name. Show it to your user to confirm before paying."
+        customerReference:
+          type: string
+          description: "The customer reference you sent."
+        customerPhone:
+          type: string
+          description: "The customer's phone number, if the provider returns one."
+        customerEmail:
+          type: string
+          description: "The customer's email address, if the provider returns one."
+        customerType:
+          type: string
+          description: "The customer type, if the provider returns one."
+        amount:
+          type: number
+          description: "The amount, or the item's fixed amount."
+        isAmountFixed:
+          type: string
+          description: "`True` or `False`, as a string. `True` means the item has a fixed amount."
+        surcharge:
+          type: string
+          description: "Any surcharge from the provider, as a string."
+        outStandingBalance:
+          type: number
+          description: "The outstanding balance on the customer's account, for bills."
+        responseMessage:
+          type: string
+          description: "The provider's message."
+        productId:
+          type: string
+          description: "The product ID."
+        productName:
+          type: string
+          description: "The product name."
+        isProductActive:
+          type: boolean
+          description: "Whether the product is active."
   - target: $.components.schemas.UserModel.properties
     update:
       id:
-        description: "The user's ID."
+        description: "The user's unique ID (a GUID). This is not the numeric ID you use in the path."
       firstName:
         description: "First name."
       lastName:
@@ -246,8 +344,35 @@ actions:
           sidebarTitle: Get account
   - target: $.paths['/api/accounts'].get.responses['200']
     update:
+      description: "Your account. `balance` is the account's total balance."
       content:
         application/json:
+          schema:
+            type: object
+            properties:
+              code:
+                type: integer
+                description: "`0` if the call succeeded."
+              message:
+                type: string
+              data:
+                type: object
+                properties:
+                  accountNumber:
+                    type: integer
+                    description: "Your Xente account number."
+                  name:
+                    type: string
+                    description: "The account name."
+                  description:
+                    type: string
+                    description: "The account description."
+                  balance:
+                    type: number
+                    description: "The account's total balance."
+                  currency:
+                    type: string
+                    description: "The account currency, for example `UGX`."
           example:
             code: 0
             message: Account retrieved successfully
@@ -274,9 +399,8 @@ actions:
     update:
       example:
         code: 0
-        message: User retrieved successfully
         data:
-          id: "12345"
+          id: 3f2b8c1e-9d4a-4b7e-8f21-6c5d4e3a2b10
           firstName: Jane
           lastName: Doe
           email: jane.doe@example.com
@@ -296,6 +420,9 @@ actions:
         href: /api-reference/transactions/get
         metadata:
           sidebarTitle: Get transaction
+  - target: $.paths['/api/transactions/{transactionId}'].get.responses['200']
+    update:
+      description: "The transaction. If no transaction matches, the response is still `200`, with `code: -1` and `message: Transaction not found`."
   - target: $.paths['/api/transactions/{transactionId}'].get.parameters[?@.name=='transactionId']
     update:
       description: "The `transactionId` (UUID) returned when the transaction was created."
@@ -303,7 +430,7 @@ actions:
     update:
       example:
         code: 0
-        message: Transaction retrieved successfully
+        message: OK
         data:
           id: 673cb118-fa10-462c-e1c0-08dc377e93f9
           requestId: "323333543589"
@@ -312,9 +439,9 @@ actions:
           name: null
           currency: UGX
           amount: -1000.00
-          type: DEBIT
+          type: PAYOUT
           status: COMMITTED
-          statusMessage: transaction successful
+          statusMessage: Transaction Processed successfully
           product:
             id: MTNMOBILEMONEYPAYOUTUG
             name: Send mobile money
@@ -338,6 +465,9 @@ actions:
           sidebarTitle: Get by RequestId
         content: |
           Use this to check a transaction when you don't have its `transactionId`, for example after a timeout on the create call.
+  - target: $.paths['/api/transactions/requests/{requestId}'].get.responses['200']
+    update:
+      description: "The transaction. If no transaction matches, the response is still `200`, with `code: -1` and `message: Transaction not found`."
   - target: $.paths['/api/transactions/requests/{requestId}'].get.parameters[?@.name=='requestId']
     update:
       description: "The `requestId` you sent when you created the transaction."
@@ -345,7 +475,7 @@ actions:
     update:
       example:
         code: 0
-        message: Transaction retrieved successfully
+        message: OK
         data:
           id: 673cb118-fa10-462c-e1c0-08dc377e93f9
           requestId: "323333543589"
@@ -354,9 +484,9 @@ actions:
           name: null
           currency: UGX
           amount: -1000.00
-          type: DEBIT
+          type: PAYOUT
           status: COMMITTED
-          statusMessage: transaction successful
+          statusMessage: Transaction Processed successfully
           product:
             id: MTNMOBILEMONEYPAYOUTUG
             name: Send mobile money
@@ -373,34 +503,36 @@ actions:
   - target: $.paths['/api/transactions'].get
     update:
       summary: Get transactions
-      description: "Get a paged list of your transactions."
+      description: "Get a paged list of your transactions, newest first. Includes payouts, collections and other money received."
       x-mint:
         href: /api-reference/transactions/get-list
         metadata:
           sidebarTitle: List transactions
   - target: $.paths['/api/transactions'].get.parameters[?@.name=='pageSize']
     update:
-      description: "The number of transactions per page."
+      description: "Required. The number of transactions per page, greater than 0."
+      required: true
   - target: $.paths['/api/transactions'].get.parameters[?@.name=='pageNumber']
     update:
-      description: "The page to return, starting at 1."
+      description: "Required. The page to return, starting at 1."
+      required: true
   - target: $.paths['/api/transactions'].get.parameters[?@.name=='earlierDate']
     update:
-      description: "Only return transactions created on or after this date-time (ISO 8601), for example `2024-01-01T00:00:00Z`."
+      description: "Only return transactions created after this date-time (ISO 8601, UTC), for example `2024-01-01T00:00:00Z`. Must be used with `laterDate`; if only one date is sent, neither is applied."
   - target: $.paths['/api/transactions'].get.parameters[?@.name=='laterDate']
     update:
-      description: "Only return transactions created on or before this date-time (ISO 8601), for example `2024-01-31T23:59:59Z`."
+      description: "Only return transactions created on or before this date-time (ISO 8601, UTC), for example `2024-01-31T23:59:59Z`. Must be later than `earlierDate` and not in the future. A date without a time means midnight at the start of that day, so include a time to cover the whole day."
   - target: $.paths['/api/transactions'].get.parameters[?@.name=='transactionStatus']
     update:
       description: "Only return transactions with these statuses. Repeat the parameter to filter on more than one, for example `transactionStatus=FAILED&transactionStatus=REVERSED`."
   - target: $.paths['/api/transactions'].get.parameters[?@.name=='searchTerm']
     update:
-      description: "Free-text search across the transactions."
+      description: "Search the transactions. Matches the start of the transaction ID, amount or message, or any part of the order reference."
   - target: $.paths['/api/transactions'].get.responses['200'].content['application/json']
     update:
       example:
         code: 0
-        message: Transactions retrieved successfully
+        message: OK
         data:
           currentPage: 1
           pageSize: 2
@@ -414,9 +546,9 @@ actions:
               name: null
               currency: UGX
               amount: -500.00
-              type: DEBIT
+              type: PAYOUT
               status: COMMITTED
-              statusMessage: transaction successful
+              statusMessage: Transaction Processed successfully
               product:
                 id: MTNMOBILEMONEYPAYOUTUG
                 name: Send mobile money
@@ -435,9 +567,9 @@ actions:
               name: null
               currency: UGX
               amount: -500.00
-              type: DEBIT
+              type: PAYOUT
               status: FAILED
-              statusMessage: transaction failed
+              statusMessage: "FAILED. Account 6 Has Insufficient Balance: 200.00 for amount 500.00"
               product:
                 id: MTNMOBILEMONEYPAYOUTUG
                 name: Send mobile money
@@ -457,10 +589,25 @@ actions:
     update:
       summary: Get payout charges
       description: "Get the fee for a payout before you send it."
+
       x-mint:
         href: /api-reference/transactions/charges
         metadata:
           sidebarTitle: Get payout charges
+        content: |
+          The fee amounts in the examples are illustrative. Errors such as `Product Not Found` or `Pricing Not Found` come back as `200` with `code: -1`.
+  - target: $.paths['/api/transactions/charges'].get.responses['200'].content['application/json']
+    update:
+      example:
+        code: 0
+        message: OK
+        data:
+          accountId: 6
+          amount: 50000
+          currencyCode: UGX
+          productItemId: MTNMOBILEMONEYPAYOUTUG_MTNMOBILEMONEYPAYOUTUG
+          value: 50000
+          fee: 1000
   - target: $.paths['/api/transactions/charges'].get.parameters[?@.name=='productItemId']
     update:
       description: "The product item you plan to pay with."
@@ -473,10 +620,24 @@ actions:
     update:
       summary: Get collection charges
       description: "Get the fee for a collection before you request it."
+
       x-mint:
         href: /api-reference/collections/charges
         metadata:
           sidebarTitle: Get collection charges
+        content: |
+          The fee amounts in the examples are illustrative. Errors such as `Provider Not Found` come back as `200` with `code: -1`.
+  - target: $.paths['/api/transactions/collections/charges'].get.responses['200'].content['application/json']
+    update:
+      example:
+        code: 0
+        message: OK
+        data:
+          accountId: 6
+          amount: 50000
+          currencyCode: UGX
+          paymentItemId: AIRTELMONEYUG_AIRTELMONEYUG
+          fee: 1500
   - target: $.paths['/api/transactions/collections/charges'].get.parameters[?@.name=='paymentItemId']
     update:
       description: "The provider item you plan to collect with, for example `AIRTELMONEYUG_AIRTELMONEYUG`. This parameter is called `paymentItemId`, not `productItemId`."
@@ -494,13 +655,34 @@ actions:
         metadata:
           sidebarTitle: Validate
         content: |
-          Call this before a payout or collection to confirm that the customer reference is valid for the product, and that the amount is within the provider's limits. Show the returned details, such as the account holder's name, to your user before you send the transaction.
+          Call this before a payout to confirm that the customer reference is valid for the product. Show the returned details, such as `customerName`, to your user before you send the transaction.
+
+          <Warning>
+            Check `data.isValid`. A reference the provider rejects still returns `200` with `code: 0` and `isValid: false`.
+          </Warning>
   - target: $.paths['/api/products/validation'].post.requestBody.content['application/json']
     update:
       example:
         productItemId: AIRTELMOBILEMONEYPAYOUTUG_AIRTELMOBILEMONEYPAYOUTUG
         customerReference: "256702000000"
         amount: 5000
+  - target: $.paths['/api/products/validation'].post.responses['200'].content['application/json']
+    update:
+      example:
+        code: 0
+        message: OK
+        data:
+          amount: 5000
+          customerName: JANE DOE
+          customerReference: "256702000000"
+          customerPhone: "256702000000"
+          isAmountFixed: "False"
+          isValid: true
+          responseMessage: Success
+          productId: AIRTELMOBILEMONEYPAYOUTUG
+          productName: Airtel Money payout
+          isProductActive: true
+          outStandingBalance: 0
 
   # --- Payouts ---------------------------------------------------------------
   - target: $.paths['/api/transactions/payouts/mobilemoney'].post
@@ -520,6 +702,7 @@ actions:
       example:
         requestId: "92399933543589"
         batchId: batch5678
+        accountNumber: "5001"
         amount: 5000
         type: DEBIT
         message: Salary advance
@@ -563,6 +746,7 @@ actions:
       example:
         requestId: "92399933543590"
         batchId: batch5678
+        accountNumber: "5001"
         amount: 50000
         type: DEBIT
         message: Supplier payment
@@ -606,6 +790,7 @@ actions:
       example:
         requestId: "92399933543591"
         batchId: batch5678
+        accountNumber: "5001"
         amount: 1000
         type: DEBIT
         message: Airtime facilitation
@@ -649,6 +834,7 @@ actions:
       example:
         requestId: "72399933543589"
         batchId: batch5678
+        accountNumber: "5001"
         amount: 2000
         type: DEBIT
         message: Weekly data
@@ -692,6 +878,7 @@ actions:
       example:
         requestId: "92399933543592"
         batchId: batch5678
+        accountNumber: "5001"
         amount: 10000
         type: DEBIT
         message: Office water bill
@@ -705,7 +892,6 @@ actions:
           phoneNumber: "256772000000"
           data:
             customerReference: "4637738888"
-            area: Kampala
   - target: $.paths['/api/transactions/payouts/utilities'].post.responses['201'].content['application/json']
     update:
       example:
@@ -764,5 +950,41 @@ actions:
           batchId: batch5678
           transactionId: ef2ebc1e-1c2e-4fb1-23eb-08dc379d52c7
           status: PROCESSING
-          message: Processing Debit Transaction. Instant Payment Notification will be sent shortly
+          message: Processing Credit Transaction. Instant Payment Notification will be sent shortly
           createdOn: "2/27/2024 2:06:41 PM"
+
+  # --- Errors on create endpoints -------------------------------------------
+  - target: $.paths['/api/transactions/payouts/mobilemoney','/api/transactions/payouts/banktransfers','/api/transactions/payouts/airtime','/api/transactions/payouts/internet','/api/transactions/payouts/utilities','/api/transactions/collections/mobilemoney'].post.responses
+    update:
+      '400':
+        description: "The request was rejected. `status` says why, for example `requestid_duplicate`, `transaction_validation_errors`, `productItem_invalid`, `account_invalid` or `subscription_invalid`. Missing required fields return the standard validation format instead. See [Errors](/api-reference/errors)."
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApiErrorResponse'
+            examples:
+              duplicate:
+                summary: Duplicate requestId
+                value:
+                  code: -1
+                  status: requestid_duplicate
+                  errors:
+                    - Duplicate RequestId 92399933543589 Not Allowed
+              validation:
+                summary: Invalid amount
+                value:
+                  code: -1
+                  status: transaction_validation_errors
+                  errors:
+                    - "Parameter Validation Failed:\n-Amount Should Be Numeric And Greater Than 500 and Less Than 200000000"
+              product:
+                summary: Unknown product item
+                value:
+                  code: -1
+                  status: productItem_invalid
+                  errors:
+                    - Product Not Found
+      '401':
+        description: "The bearer token is missing, invalid or expired. The body is empty."
+      '403':
+        description: "Your IP address isn't whitelisted for this application. See [Errors](/api-reference/errors)."

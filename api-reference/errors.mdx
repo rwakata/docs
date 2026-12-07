@@ -2,49 +2,102 @@
 title: "Errors"
 description: "Handling Xente error responses"
 ---
-The Xente API uses conventional HTTP status codes to indicate the success or failure of a request.
+<Warning>
+  **Don't rely on the HTTP status alone.** Some failures return `200` with `code: -1` in the body, for example `Transaction not found`, an unsupported `type`, or a refused token refresh. Always check `code` (or `success` on the auth endpoints) before you use `data`.
+</Warning>
 
-### Status codes
+## Status codes
 
-- **200**: The request was successful.
-- **201**: The resource was created. Transaction `POST` endpoints return `201` when the transaction has been accepted for processing.
-- **400**: The request failed validation. Check the `errors` in the response body.
-- **401**: The request has no valid bearer token, or the token has expired.
-- **403**: The request was refused, for example because the application or user isn't recognised or isn't allowed to perform the action.
-- **404**: The resource or route was not found.
-- **5xx**: Something went wrong on Xente's side. Contact support and include the `CorrelationId` or `traceId` from the response.
+| Status | Meaning |
+| ------ | ------- |
+| `200`  | The request was handled. Check `code`: `0` is success, `-1` is a failure. |
+| `201`  | The transaction was accepted for processing. It has not completed yet. See [Transaction status](/start/transactions). |
+| `400`  | The request was rejected. Check `status` and `errors`. |
+| `401`  | The bearer token is missing, invalid or expired. The body is empty. Log in again. |
+| `403`  | Your IP address isn't whitelisted for the application, the application wasn't found, or your account isn't active. |
+| `404`  | The route doesn't exist. Check the URL. Paths have no trailing slash. |
+| `500`  | Something went wrong on Xente's side. Contact support with the `correlationId`. |
 
-### Error body formats
+## Error body formats
 
-Validation errors (`400`) use the standard problem details format. `errors` maps each invalid field to its messages:
+There are three shapes. Parse field names case-insensitively.
 
-```json
-{
-  "type": "https://tools.ietf.org/html/rfc7231#section-6.5.1",
-  "title": "One or more validation errors occurred.",
-  "status": 400,
-  "traceId": "00-70496e00dabcc61bce01061bc1d0270d-2ef403e290577c05-00",
-  "errors": {
-    "AppKey": [
-      "The AppKey field is required."
-    ]
-  }
-}
-```
+<Tabs>
+  <Tab title="Xente errors">
+    Most errors. `status` is a machine-readable reason and `errors` lists the messages.
 
-Other errors use the Xente error format. `Code` is `-1` and `Status` is `failed`:
+    ```json
+    {
+      "code": -1,
+      "status": "requestid_duplicate",
+      "errors": [
+        "Duplicate RequestId 92399933543589 Not Allowed"
+      ]
+    }
+    ```
 
-```json
-{
-  "Errors": [
-    "App Not Found"
-  ],
-  "CorrelationId": "53273bd4-a8e2-4d3d-8947-a5cfff890e5f",
-  "Code": -1,
-  "Status": "failed"
-}
-```
+    Errors raised before the request reaches the endpoint, such as IP whitelist failures, use PascalCase field names and include a `CorrelationId`:
 
-<Note>
-  Field names in error bodies are PascalCase (`Errors`, `CorrelationId`), unlike successful responses, which use camelCase. Parse them case-insensitively.
-</Note>
+    ```json
+    {
+      "Errors": ["App Not Found"],
+      "CorrelationId": "53273bd4-a8e2-4d3d-8947-a5cfff890e5f",
+      "Code": -1,
+      "Status": "failed"
+    }
+    ```
+  </Tab>
+  <Tab title="Missing or invalid fields">
+    A required field is missing, or a value has the wrong JSON type (for example `userId` as a string, or `metadata` as an object). `errors` maps each field to its messages.
+
+    ```json
+    {
+      "type": "https://tools.ietf.org/html/rfc7231#section-6.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "traceId": "00-70496e00dabcc61bce01061bc1d0270d-2ef403e290577c05-00",
+      "errors": {
+        "RequestId": ["The RequestId field is required."]
+      }
+    }
+    ```
+  </Tab>
+  <Tab title="Not found and lookups">
+    Lookups that find nothing return `200`:
+
+    ```json
+    {
+      "code": -1,
+      "message": "Transaction not found"
+    }
+    ```
+  </Tab>
+</Tabs>
+
+## Transaction errors
+
+These come back when you create a payout or collection.
+
+| HTTP | `status` | Example message | What to do |
+| ---- | -------- | --------------- | ---------- |
+| 400 | `requestid_duplicate` | `Duplicate RequestId {id} Not Allowed` | The `requestId` was used before. Check the original with [Get transaction by RequestId](/api-reference/transactions/get-request-id). Don't resend with a new ID unless the original doesn't exist. |
+| 400 | `transaction_validation_errors` | `Parameter Validation Failed: -Amount Should Be Numeric And Greater Than 500 and Less Than 200000000` | Fix the field named in the message. |
+| 400 | `amount_invalid` | `Minimum transaction amount for Mobile Money collection is 1000 UGX` | Collections must be at least UGX 1,000. |
+| 400 | `productItem_invalid` | `Product Not Found`, `Product Not Active` | Check `productItemId` with [Get a list of product items](/api-reference/products/get-items). |
+| 400 | `paymentItem_invalid` | `Payment provider Not Found`, `Payment provider Not Active` | Check `providerItemId` for collections. |
+| 400 | `account_invalid` | `Account Not Found`, `Account Is Deleted` | Contact support. |
+| 400 | `subscription_invalid` | `Transaction processing stopped because subscription … is de-activated` | Your subscription isn't active. Contact support. |
+| 200 | `transaction_process_failed` | `Transaction Type not supported at the moment` | Send `type: DEBIT` for payouts and `type: CREDIT` for collections. |
+| 200 | `server_error` | `Failed to create transaction. …` | Check the transaction with [Get transaction by RequestId](/api-reference/transactions/get-request-id) before retrying. |
+
+Some failures only show up after the `201`, for example insufficient balance or an approval being rejected. The transaction then moves to `FAILED`, with the reason in `statusMessage`. See [Transaction status](/start/transactions).
+
+## Authentication errors
+
+| HTTP | Message | Cause |
+| ---- | ------- | ----- |
+| 403 | `App Not Found` | Wrong `appKey` or `appPassword`, or the application is inactive. |
+| 403 | `No Ip is whiteListed under this app` | Add your server's IP address to the application in the [portal](https://connect.xente.co/). |
+| 403 | `Request Failed: -CorrelationId …` | The request came from an IP address that isn't on the application's whitelist. |
+| 400 | `Invalid username or password` (`invalid_login_details`) | `userId` is missing or isn't a user on the application's account. |
+| 401 | `… Password expired …` (`password_expired`) | The app password or the user's password has expired. Ask your account admin to update it. |

@@ -21,7 +21,8 @@
               "start/prerequisites",
               "start/apps",
               "start/auth",
-              "start/supportedmethods"
+              "start/supportedmethods",
+              "start/transactions"
             ]
           },
           {
@@ -200,7 +201,7 @@
     "primary": {
       "type": "button",
       "label": "Portal",
-      "href": "https://app.xente.co/"
+      "href": "https://connect.xente.co/"
     }
   },
   "search": {
