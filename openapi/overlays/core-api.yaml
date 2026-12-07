@@ -263,7 +263,7 @@ actions:
         description: "The paying customer's phone number."
   - target: $.components.schemas.ProductValidationResponse
     update:
-      description: "What the network, bank or biller returned for the customer reference. Check `isValid`: an invalid reference still returns `code: 0`."
+      description: "What the network, bank or biller returned for the customer reference. Which fields are filled in depends on the product. Check `isValid`: an invalid reference still returns `code: 0`."
       properties:
         isValid:
           type: boolean
@@ -658,6 +658,19 @@ actions:
           This is a live check with the institution that holds the account: the mobile network (MTN or Airtel), the bank or the biller. Xente asks it whether the account exists and returns the details it holds, such as `customerName`. Show those details to your user and let them confirm before you send the payout.
 
           Xente also checks the product item you send: that it exists and that its product is active.
+
+          ## The response depends on the product
+
+          Each product is validated by its own integration with the network, bank or biller, so the response always has the same fields but which ones are filled in depends on the product you validate. Fields that don't apply come back empty, `null` or `0`; don't treat them as errors.
+
+          | Product | What to check | Request notes |
+          | ------- | ------------- | ------------- |
+          | Mobile money payouts | `isValid` and `customerName`, the name registered to the number. | `customerReference` is the phone number. |
+          | Bank transfers | `isValid` and `customerName`, the name on the bank account. | `customerReference` is the account number. Choose the bank with `productItemId`. |
+          | Bills: electricity, water, TV, tax | `isValid`, `customerName` and, where the biller supplies it, `outStandingBalance` or `customerType`. | `customerReference` is the meter or account number. National Water (NWSC) also needs `area`. |
+          | Airtime and data | `isValid`. Networks may not return a name. | `customerReference` is the phone number. |
+
+          For items with a fixed price, such as data bundles or TV packages, `amount` in the response is the item's price, not the amount you sent.
 
           <Note>
             **Not the same as `productRegex`.** The `productRegex` on a [product](/api-reference/products/get) only checks the *format* of a phone number on your side, for example that it's an MTN number. It doesn't contact the network, so it can't tell you whether the number is registered or who owns it. Use `productRegex` to pick the right network, then this endpoint to confirm the account.
