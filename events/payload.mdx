@@ -1,0 +1,105 @@
+---
+title: 'Event payload'
+description: 'Fields in every event and how they match the API'
+---
+Every event has the same structure. The full schema is in the [API reference](/api-reference/events/transaction-completed).
+
+<CodeGroup>
+```json transaction.completed
+{
+  "eventId": "a3f1c2d4-5b6e-7f8a-9b0c-1d2e3f4a5b6c",
+  "eventType": "transaction.completed",
+  "transactionId": "d4e5f6a7-8b9c-0d1e-2f3a-4b5c6d7e8f9a",
+  "requestId": "req_123456789",
+  "batchId": null,
+  "businessId": 3592,
+  "accountId": 2873,
+  "productType": "COMMERCE",
+  "productCategory": "AIRTIME",
+  "status": "Successful",
+  "statusMessage": "Transaction processed successfully",
+  "requestReference": "your-reference-001",
+  "transactionEndTime": "2026-03-31T10:30:05Z",
+  "timestamp": "2026-03-31T10:30:00Z",
+  "version": "1.0",
+  "data": {
+    "amount": 50000,
+    "currency": "UGX",
+    "customerName": "John Doe",
+    "productName": "MobileMoney",
+    "orderReference": "{\"CustomerReference\":\"0771234567\",\"CustomerPhone\":\"+256771234567\"}"
+  }
+}
+```
+
+```json transaction.failed
+{
+  "eventId": "b7c8d9e0-1a2b-3c4d-5e6f-7a8b9c0d1e2f",
+  "eventType": "transaction.failed",
+  "transactionId": "e5f6a7b8-9c0d-1e2f-3a4b-5c6d7e8f9a0b",
+  "requestId": "req_987654321",
+  "batchId": null,
+  "businessId": 3592,
+  "accountId": 2873,
+  "productType": "COMMERCE",
+  "productCategory": "UTILITY",
+  "status": "Failed",
+  "statusMessage": "Insufficient funds in wallet",
+  "requestReference": "your-reference-002",
+  "transactionEndTime": null,
+  "timestamp": "2026-03-31T11:15:00Z",
+  "version": "1.0",
+  "data": {
+    "amount": 1000000,
+    "currency": "UGX",
+    "customerName": "Jane Smith",
+    "productName": "Umeme"
+  }
+}
+```
+</CodeGroup>
+
+## Fields
+
+| Field | Type | Description |
+| ----- | ---- | ----------- |
+| `eventId` | UUID | Unique ID for the event. The same on every retry. Use it to skip duplicates. |
+| `eventType` | string | `transaction.completed` or `transaction.failed`. |
+| `transactionId` | UUID | Xente's transaction ID, the same `transactionId` the API returned when you created the transaction. |
+| `requestId` | string | The `requestId` you sent when you created the transaction. |
+| `batchId` | string or null | The `batchId` you sent, if any. |
+| `businessId` | integer | Your Xente business ID. |
+| `accountId` | integer | The Xente account the transaction belongs to. |
+| `productType` | string | `COMMERCE`, `TOPUP`, `COLLECTION` or `WALLETTRANSFER`. |
+| `productCategory` | string or null | For example `AIRTIME`, `UTILITY` or `BANKTRANSFER`. |
+| `status` | string | `Successful` or `Failed`. |
+| `statusMessage` | string | A description of the outcome. For failures, the reason. |
+| `requestReference` | string or null | Your reference from the original request. |
+| `transactionEndTime` | date-time or null | When the transaction finished (UTC). |
+| `timestamp` | date-time | When the event was sent (UTC). |
+| `version` | string | The payload version, currently `1.0`. |
+| `data` | object | More details, which vary by product. See below. |
+
+## How event fields match the API
+
+| Event | API |
+| ----- | --- |
+| `transactionId` | `transactionId` in the create response, `id` in [Get transaction](/api-reference/transactions/get) |
+| `requestId` | `requestId` |
+| `eventType: transaction.completed`, `status: Successful` | `status: COMMITTED` |
+| `eventType: transaction.failed`, `status: Failed` | Any other final status |
+
+## The `data` object
+
+`data` usually contains `amount`, `currency`, `customerName` and `productName`. Fields vary by product, so check that a field exists before you use it.
+
+`orderReference`, when present, is JSON inside a string. Parse it separately:
+
+```javascript
+const order = event.data?.orderReference ? JSON.parse(event.data.orderReference) : null;
+console.log(order?.CustomerReference, order?.CustomerPhone);
+```
+
+<Tip>
+  Store the raw event body. It helps with debugging and reconciliation.
+</Tip>

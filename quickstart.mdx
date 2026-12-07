@@ -174,7 +174,7 @@ You need:
   </Step>
 
   <Step title="Check the status">
-    Poll until the status is final: `COMMITTED` (succeeded), `FAILED` or `REVERSED`.
+    Poll until the status is final: `COMMITTED` (succeeded), `FAILED` or `REVERSED`. In production, subscribe to [Events](/events/overview) so Xente tells you when a transaction completes, and keep polling as a fallback.
 
     <CodeGroup>
     ```bash cURL

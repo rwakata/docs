@@ -19,6 +19,8 @@ description: 'IDs and terms used across the Xente API'
 | `accountNumber` (request) | Your chart of accounts in Xente | Categorising a transaction, for example with an expense code. |
 | `accountNumber` (response) | [Get account](/api-reference/accounts/get) | Your Xente account number. |
 | `correlationId` | Some error responses | Quoting to support when you report a problem. |
+| `eventId` | Every [event](/events/payload) | Skipping duplicate deliveries. The same on every retry. |
+| `businessId` | Every [event](/events/payload) | Your Xente business ID. |
 
 ## Terms
 
@@ -29,5 +31,8 @@ description: 'IDs and terms used across the Xente API'
 | **Product** | A service you can pay for, such as MTN Mobile Money payouts or National Water bills. |
 | **Product item** | A specific option within a product, such as one bank or one data bundle. Items with `isAmountFixed: true` have a set price. |
 | **Validation** | Checking a phone, account or meter number with the provider before you pay. See [Validate](/api-reference/products/validate). |
+| **Event** | A notification Xente sends to your server when a transaction completes (`transaction.completed`) or fails (`transaction.failed`). See [Events](/events/overview). |
+| **Webhooks** | An Events channel where you set a secret header that Xente sends with every event. |
+| **IPN callbacks** | An Events channel where you set an API key, Basic auth or Bearer token credentials, and Xente sends them in a standard auth header with every event. Not the same as the old IPN service, which Events replaced. |
 | **Whitelist** | The list of server IP addresses allowed to call the API for your application. |
 | **Final status** | `COMMITTED`, `FAILED` or `REVERSED`. A transaction never changes after reaching one. See [Transaction status](/start/transactions). |

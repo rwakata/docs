@@ -1,0 +1,44 @@
+---
+title: 'Set up a subscription'
+description: 'Choose an endpoint, a channel and the events to receive'
+---
+Subscriptions are managed in the Xente portal at [connect.xente.co](https://connect.xente.co/). Once a subscription is active, Xente starts sending events for transactions that belong to your business.
+
+## Endpoint requirements
+
+- A public **HTTPS** URL. HTTP endpoints aren't accepted.
+- It must respond within the subscription's timeout: **30 seconds** by default, configurable from 5 to 120 seconds. Return `200` first and process the event afterwards.
+
+## Create a subscription
+
+<Steps>
+  <Step title="Add your endpoint URL">
+    Enter the HTTPS URL that will receive events, for example `https://example.com/webhooks/xente`.
+  </Step>
+  <Step title="Choose a channel">
+    Both channels deliver the same events. Pick the one that matches how your endpoint authenticates requests.
+
+    <Tabs>
+      <Tab title="Webhooks">
+        Add one or more custom headers that Xente sends with every event, for example `X-Webhook-Secret` with a long random value. Header names must start with `X-`, `Accept` or `Content-Language`. Other headers, including `Authorization`, are dropped. If your endpoint needs an `Authorization` header, use IPN callbacks.
+      </Tab>
+      <Tab title="IPN callbacks">
+        Pick an auth method and enter the credentials you want Xente to use. You create these values; Xente stores them encrypted and sends them with every event so your endpoint can check them.
+
+        | Method | What you enter | Header Xente sends |
+        | ------ | -------------- | ------------------ |
+        | `ApiKey` | A key you generate | `X-API-Key: <your key>` |
+        | `BasicAuth` | `username:password` | `Authorization: Basic <base64 of username:password>` |
+        | `BearerToken` | A token you generate | `Authorization: Bearer <your token>` |
+        | `None` | Nothing | No auth header. Not recommended. |
+      </Tab>
+    </Tabs>
+  </Step>
+  <Step title="Choose the events">
+    Select `transaction.completed` and `transaction.failed`, so you hear about every outcome.
+  </Step>
+</Steps>
+
+<Tip>
+  Store the secret, key or credentials as environment variables on your server, never in code.
+</Tip>

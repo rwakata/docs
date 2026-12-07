@@ -1,0 +1,195 @@
+openapi: 3.1.0
+info:
+  title: Xente Events
+  version: "1.0"
+  description: Events that Xente sends to your endpoint when a transaction completes or fails.
+paths: {}
+webhooks:
+  transaction.completed:
+    post:
+      summary: transaction.completed
+      description: Sent when a payout or collection completes successfully. The matching API status is `COMMITTED`.
+      x-mint:
+        href: /api-reference/events/transaction-completed
+        metadata:
+          title: transaction.completed
+          sidebarTitle: transaction.completed
+        content: |
+          Xente sends this `POST` to your subscription endpoint. Verify the auth header, return `2xx` within the timeout, and skip events whose `eventId` you've already processed. See [Receive events](/events/receive).
+      parameters:
+        - $ref: '#/components/parameters/EventId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Event'
+            example:
+              eventId: a3f1c2d4-5b6e-7f8a-9b0c-1d2e3f4a5b6c
+              eventType: transaction.completed
+              transactionId: d4e5f6a7-8b9c-0d1e-2f3a-4b5c6d7e8f9a
+              requestId: req_123456789
+              batchId: null
+              businessId: 3592
+              accountId: 2873
+              productType: COMMERCE
+              productCategory: AIRTIME
+              status: Successful
+              statusMessage: Transaction processed successfully
+              requestReference: your-reference-001
+              transactionEndTime: "2026-03-31T10:30:05Z"
+              timestamp: "2026-03-31T10:30:00Z"
+              version: "1.0"
+              data:
+                amount: 50000
+                currency: UGX
+                customerName: John Doe
+                productName: MobileMoney
+                orderReference: '{"CustomerReference":"0771234567","CustomerPhone":"+256771234567"}'
+      responses:
+        '200':
+          description: Return any `2xx` status to acknowledge the event. The body is ignored.
+        default:
+          description: Any other status, or no response within the timeout, counts as a failure and the event is retried.
+  transaction.failed:
+    post:
+      summary: transaction.failed
+      description: Sent when a payout or collection does not complete. `statusMessage` gives the reason.
+      x-mint:
+        href: /api-reference/events/transaction-failed
+        metadata:
+          title: transaction.failed
+          sidebarTitle: transaction.failed
+        content: |
+          Xente sends this `POST` to your subscription endpoint. Verify the auth header, return `2xx` within the timeout, and skip events whose `eventId` you've already processed. See [Receive events](/events/receive).
+      parameters:
+        - $ref: '#/components/parameters/EventId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Event'
+            example:
+              eventId: b7c8d9e0-1a2b-3c4d-5e6f-7a8b9c0d1e2f
+              eventType: transaction.failed
+              transactionId: e5f6a7b8-9c0d-1e2f-3a4b-5c6d7e8f9a0b
+              requestId: req_987654321
+              batchId: null
+              businessId: 3592
+              accountId: 2873
+              productType: COMMERCE
+              productCategory: UTILITY
+              status: Failed
+              statusMessage: Insufficient funds in wallet
+              requestReference: your-reference-002
+              transactionEndTime: null
+              timestamp: "2026-03-31T11:15:00Z"
+              version: "1.0"
+              data:
+                amount: 1000000
+                currency: UGX
+                customerName: Jane Smith
+                productName: Umeme
+      responses:
+        '200':
+          description: Return any `2xx` status to acknowledge the event. The body is ignored.
+        default:
+          description: Any other status, or no response within the timeout, counts as a failure and the event is retried.
+components:
+  parameters:
+    EventId:
+      name: X-Event-Id
+      in: header
+      required: true
+      description: The event's `eventId`.
+      schema:
+        type: string
+        format: uuid
+    IdempotencyKey:
+      name: X-Idempotency-Key
+      in: header
+      required: true
+      description: "`{eventId}:{attemptNumber}`. Changes on each retry, so use `eventId` to detect duplicates."
+      schema:
+        type: string
+  schemas:
+    Event:
+      type: object
+      required: [eventId, eventType, transactionId, requestId, businessId, accountId, productType, status, statusMessage, timestamp, version, data]
+      properties:
+        eventId:
+          type: string
+          format: uuid
+          description: Unique ID for the event. The same on every retry. Use it to skip duplicates.
+        eventType:
+          type: string
+          enum: [transaction.completed, transaction.failed]
+          description: The event type. New types may be added; ignore ones you don't recognise.
+        transactionId:
+          type: string
+          format: uuid
+          description: Xente's transaction ID, the same `transactionId` returned when you created the transaction.
+        requestId:
+          type: string
+          description: The `requestId` you sent when you created the transaction.
+        batchId:
+          type: [string, 'null']
+          description: The `batchId` you sent, if any.
+        businessId:
+          type: integer
+          format: int64
+          description: Your Xente business ID.
+        accountId:
+          type: integer
+          format: int64
+          description: The Xente account the transaction belongs to.
+        productType:
+          type: string
+          enum: [COMMERCE, TOPUP, COLLECTION, WALLETTRANSFER]
+          description: The kind of product.
+        productCategory:
+          type: [string, 'null']
+          description: The product category, for example `AIRTIME`, `UTILITY` or `BANKTRANSFER`.
+        status:
+          type: string
+          enum: [Successful, Failed]
+          description: "`Successful` for `transaction.completed`, `Failed` for `transaction.failed`."
+        statusMessage:
+          type: string
+          description: A description of the outcome. For failures, the reason.
+        requestReference:
+          type: [string, 'null']
+          description: Your reference from the original request.
+        transactionEndTime:
+          type: [string, 'null']
+          format: date-time
+          description: When the transaction finished (UTC).
+        timestamp:
+          type: string
+          format: date-time
+          description: When the event was sent (UTC).
+        version:
+          type: string
+          description: The payload version, currently `1.0`.
+        data:
+          type: object
+          description: More details. Fields vary by product, so check that a field exists before you use it.
+          properties:
+            amount:
+              type: number
+              description: The transaction amount.
+            currency:
+              type: string
+              description: The currency, for example `UGX`.
+            customerName:
+              type: string
+              description: The customer's name.
+            productName:
+              type: string
+              description: The product name.
+            orderReference:
+              type: string
+              description: JSON inside a string, for example with `CustomerReference` and `CustomerPhone`. Parse it separately.

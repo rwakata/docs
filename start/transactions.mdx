@@ -42,7 +42,9 @@ Poll [Get transaction](/api-reference/transactions/get) with the `transactionId`
   </Step>
 </Steps>
 
-Xente can also notify your server when a transaction completes, through Instant Payment Notifications (IPN), which are set up and documented separately.
+<Tip>
+  Instead of polling, subscribe to [Events](/events/overview). Xente notifies your server when a transaction completes or fails. Keep polling as a fallback for anything you miss.
+</Tip>
 
 ## Retry safely
 

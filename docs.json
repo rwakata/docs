@@ -50,6 +50,16 @@
             "icon": "hand-holding-dollar"
           },
           {
+            "group": "Events",
+            "icon": "bell",
+            "pages": [
+              "events/overview",
+              "events/setup",
+              "events/receive",
+              "events/payload"
+            ]
+          },
+          {
             "group": "Resources",
             "icon": "clock-rotate-left",
             "pages": [
@@ -174,6 +184,17 @@
               "GET /api/transactions/collections/charges"
             ],
             "icon": "hand-holding-dollar"
+          },
+          {
+            "group": "Events",
+            "icon": "bell",
+            "openapi": {
+              "source": "openapi/events.yaml"
+            },
+            "pages": [
+              "webhook transaction.completed",
+              "webhook transaction.failed"
+            ]
           }
         ],
         "icon": "code"
@@ -195,11 +216,15 @@
     },
     {
       "source": "/start/ipn",
-      "destination": "/introduction"
+      "destination": "/events/overview"
     },
     {
       "source": "/start/errors",
       "destination": "/api-reference/errors"
+    },
+    {
+      "source": "/ipn",
+      "destination": "/events/overview"
     }
   ],
   "logo": {
@@ -267,6 +292,10 @@
           {
             "label": "API reference",
             "href": "/api-reference/introduction"
+          },
+          {
+            "label": "Events",
+            "href": "/events/overview"
           },
           {
             "label": "Errors",

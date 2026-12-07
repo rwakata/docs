@@ -19,9 +19,9 @@ rss: true
 
   Xente no longer supports card payments, and the card endpoints have been removed from the documentation. Use [mobile money](/make-payments/mobilemoney) or [bank transfers](/make-payments/bank) instead.
 
-  ## Instant Payment Notifications
+  ## Events replace IPN
 
-  IPN is now a separate service with its own documentation.
+  The old Instant Payment Notification (IPN) service has been replaced by [Events](/events/overview). Events notify your server with `transaction.completed` and `transaction.failed`, over Webhooks or IPN callbacks.
 
   ## New portal address
 
