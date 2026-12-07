@@ -1,24 +1,22 @@
 ---
 title: 'Bank transfers'
-description: 'Bank transfers'
+description: 'Send money to bank accounts'
 ---
-<Info>
-  Supported by Basic, Pro & Pro+ plans  
-  
-  **[Learn more here](https://www.xente.co/pricing)**
-</Info>
+import PlanSupport from '/snippets/plan-support.mdx';
+import TransactionStatus from '/snippets/transaction-status.mdx';
 
-With the Xente API, you can transfer funds to bank accounts in three easy steps.
-## Step 1 - Verify bank account
+<PlanSupport />
 
-To ensure your transfering money to the correct bank account, please first verify the person who will be receiving funds using this [endpoint](/api-reference/people/get)
+With the Xente API, you can transfer funds to bank accounts in three steps.
 
-## Step 2 - Post a bank transfer transaction
-
-Once you verify that you are sending money to the correct person, post a mobile money transaction using this [endpoint](/api-reference/banktransfers/transactions/create)
-
-## Step 3 - Receive Instant Payment Notification (IPN)
-
-All transactions on Xente are asynchronous. Therefore, after you POST a bank transaction, you need to wait for a success (or failure) response using webhooks called Instant Payment Notifications (IPN).
-
-Learn more about **[Instant Payment Notifications](/start/ipn)**.
+<Steps>
+  <Step title="Verify the bank account">
+  To make sure you're sending money to the right account, first [validate](/api-reference/products/validate) the bank account number. Check that `isValid` is `true` and confirm the `customerName` that comes back. Find the bank's <Tooltip tip="Each bank is a product item. Its ID tells Xente which bank to pay." cta="Glossary" href="/start/glossary">`productItemId`</Tooltip> in [Supported payment methods](/start/supportedmethods), or with [Get a list of product items](/api-reference/products/get-items).
+  </Step>
+  <Step title="Post a bank transfer transaction">
+  Once you've confirmed the account, [post a bank transfer transaction](/api-reference/banktransfers/transactions/create).
+  </Step>
+  <Step title="Check the transaction status">
+  <TransactionStatus noun="bank transfer" />
+  </Step>
+</Steps>

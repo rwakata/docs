@@ -1,0 +1,50 @@
+---
+title: 'Events overview'
+sidebarTitle: 'Overview'
+description: 'Get notified when your transactions complete or fail'
+---
+**Events** notify your server when a transaction reaches its final outcome, so you don't have to keep polling the API. Xente sends an HTTPS `POST` with a JSON payload to an endpoint you choose.
+
+<Note>
+  Events replace the old Instant Payment Notification (IPN) service. When an API response says "Instant Payment Notification will be sent shortly", the notification now comes from Events.
+</Note>
+
+## Event types
+
+| Event | Sent when | Matching API status |
+| ----- | --------- | ------------------- |
+| `transaction.completed` | A payout or collection completed successfully. | `COMMITTED` |
+| `transaction.failed` | A payout or collection did not complete. `statusMessage` says why. | Not `COMMITTED`. Call [Get transaction](/api-reference/transactions/get) if you need the exact status. |
+
+New event types may be added later. Ignore event types you don't recognise and return `200`.
+
+## Delivery channels
+
+Xente offers two channels. Both send the same payload with the same retries; they differ only in how Xente authenticates its requests to your endpoint. Credentials are optional: without them you still get every event, just with no auth header to check. Choose the one that suits your server.
+
+<CardGroup cols={2}>
+  <Card title="Webhooks" icon="webhook">
+    You set a secret header, such as `X-Webhook-Secret`, in the portal. Xente sends it with every event and you check it.
+  </Card>
+  <Card title="IPN callbacks" icon="key">
+    You choose an auth method (API key, Basic auth or Bearer token) and set the credentials in the portal. Xente sends them in the standard header with every event. Use this if your endpoint already expects one of these.
+  </Card>
+</CardGroup>
+
+## Events and polling
+
+Use Events to learn about outcomes as they happen. Keep [Get transaction](/api-reference/transactions/get) as a fallback: to check a transaction you haven't heard about, and to reconcile your records. See [Transaction status and retries](/start/transactions).
+
+## Get started
+
+<Steps>
+  <Step title="Build your endpoint">
+    Accept `POST` requests over HTTPS, check the auth header, and return `200` quickly. See [Receive events](/events/receive).
+  </Step>
+  <Step title="Subscribe in the portal">
+    Add your endpoint and choose the events to receive. See [Set up a subscription](/events/setup).
+  </Step>
+  <Step title="Handle the payload">
+    Match events to your transactions with `requestId` or `transactionId`. See [Event payload](/events/payload).
+  </Step>
+</Steps>

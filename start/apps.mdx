@@ -12,16 +12,17 @@ This feature also allows you to create applications that can be distributed to o
 
 To get started with a Xente application:
 
-## Step 1 - Create an application
-Click on "Create a new application" and input a name and description for your application.
-
-## Step 2 - Authenticate and authorize your application
-Authenticate and authorize your application. Learn more about authentication with Xente [here](/start/authentication).
-
-## Step 3 - Make your first API call
-For your first API call, we are going to access your account details. You can do this by making a GET request to this [endpoint](/api-reference/accounts/get).
-
-## Step 4 - Set up your Instant Payment Notification
-All payment-related transactions (and some non-payment-related) requests on Xente are processed asynchronously. You will need to create webhooks, which we call Instant Payment Notifications, to get the final status of transactions. Learn about Instant Payment Notifications [here](/start/ipn).
-
-
+<Steps>
+  <Step title="Create an application">
+  Click on "Create a new application" and input a name and description for your application.
+  </Step>
+  <Step title="Authenticate and authorize your application">
+  Authenticate and authorize your application. Learn more about authentication with Xente [here](/start/auth).
+  </Step>
+  <Step title="Make your first API call">
+  For your first API call, we are going to access your account details. You can do this by making a GET request to this [endpoint](/api-reference/accounts/get).
+  </Step>
+  <Step title="Check transaction status">
+  Payment requests on Xente are processed asynchronously. After you post a transaction, check its final status with [Get transaction](/api-reference/transactions/get).
+  </Step>
+</Steps>

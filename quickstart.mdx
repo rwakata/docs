@@ -1,86 +1,236 @@
 ---
 title: 'Quickstart'
-description: 'Start building awesome documentation in under 5 minutes'
+description: 'Send your first mobile money payout in five minutes'
 ---
+This guide takes you from credentials to a completed payout: log in, validate the recipient, send the money and check that it arrived.
 
-## Setup your development
+<Warning>
+  The sandbox is currently unavailable, so this guide moves real money from your Xente account. Use a small amount (the minimum payout is UGX 500) and a phone number you control.
+</Warning>
 
-Learn how to update your docs locally and and deploy them to the public.
+## Before you start
 
-### Edit and preview
+You need:
 
-<AccordionGroup>
-  <Accordion icon="github" title="Clone your docs locally">
-    During the onboarding process, we created a repository on your Github with
-    your docs content. You can find this repository on our
-    [dashboard](https://dashboard.mintlify.com). To clone the repository
-    locally, follow these
-    [instructions](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository)
-    in your terminal.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Preview changes">
-    Previewing helps you make sure your changes look as intended. We built a
-    command line interface to render these changes locally. 1. Install the
-    [Mintlify CLI](https://www.npmjs.com/package/mintlify) to preview the
-    documentation changes locally with this command: ``` npm i -g mintlify ```
-    2. Run the following command at the root of your documentation (where
-    `mint.json` is): ``` mintlify dev ```
-  </Accordion>
-</AccordionGroup>
+- A Xente account and an [application](/start/apps) with its `appKey` and `appPassword`.
+- The numeric ID of the user the application acts for. See [Authentication](/start/auth).
+- Your server's public IP address added to the application's whitelist in the [portal](https://connect.xente.co/).
 
-### Deploy your changes
+The steps below show cURL, Node.js and Python. For PHP, Java or C#, open any endpoint in the [API reference](/api-reference/introduction) and choose your language from the selector above its request sample.
 
-<AccordionGroup>
+<Steps>
+  <Step title="Get an access token">
+    Log in with your application credentials. The token is valid for 60 minutes.
 
-<Accordion icon="message-bot" title="Install our Github app">
-  Our Github app automatically deploys your changes to your docs site, so you
-  don't need to manage deployments yourself. You can find the link to install on
-  your [dashboard](https://dashboard.mintlify.com). Once the bot has been
-  successfully installed, there should be a check mark next to the commit hash
-  of the repo.
-</Accordion>
-<Accordion icon="rocket" title="Push your changes">
-  [Commit and push your changes to
-  Git](https://docs.github.com/en/get-started/using-git/pushing-commits-to-a-remote-repository#about-git-push)
-  for your changes to update in your docs site. If you push and don't see that
-  the Github app successfully deployed your changes, you can also manually
-  update your docs through our [dashboard](https://dashboard.mintlify.com).
-</Accordion>
+    <CodeGroup>
+    ```bash cURL
+    curl --request POST 'https://api.xente.co/api/auth/login' \
+      --header 'Content-Type: application/json' \
+      --data '{
+        "appKey": "'"$XENTE_APP_KEY"'",
+        "appPassword": "'"$XENTE_APP_PASSWORD"'",
+        "userId": 12345
+      }'
+    ```
 
-</AccordionGroup>
+    ```javascript Node.js
+    const res = await fetch("https://api.xente.co/api/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        appKey: process.env.XENTE_APP_KEY,
+        appPassword: process.env.XENTE_APP_PASSWORD,
+        userId: 12345,
+      }),
+    });
+    const { success, token } = await res.json();
+    ```
 
-## Update your docs
+    ```python Python
+    import os, requests
 
-Add content directly in your files with MDX syntax and React components. You can use any of our components, or even build your own.
+    res = requests.post("https://api.xente.co/api/auth/login", json={
+        "appKey": os.environ["XENTE_APP_KEY"],
+        "appPassword": os.environ["XENTE_APP_PASSWORD"],
+        "userId": 12345,
+    })
+    token = res.json()["token"]
+    ```
+    </CodeGroup>
 
-<CardGroup>
+    Send the token as `Authorization: Bearer <token>` on every request that follows.
+  </Step>
 
-<Card title="Style Your Docs" icon="paintbrush" href="/settings/global">
-  Add flair to your docs with personalized branding.
-</Card>
+  <Step title="Validate the recipient">
+    Check the number before you pay, and show `customerName` to your user. Only continue if `isValid` is `true`.
 
-<Card
-  title="Add API Endpoints"
-  icon="square-code"
-  href="/api-playground/configuration"
->
-  Implement your OpenAPI spec and enable API user interaction.
-</Card>
+    <CodeGroup>
+    ```bash cURL
+    curl --request POST 'https://api.xente.co/api/products/validation' \
+      --header "Authorization: Bearer $TOKEN" \
+      --header 'Content-Type: application/json' \
+      --data '{
+        "productItemId": "MTNMOBILEMONEYPAYOUTUG_MTNMOBILEMONEYPAYOUTUG",
+        "customerReference": "256772000000",
+        "amount": 500
+      }'
+    ```
 
-<Card
-  title="Integrate Analytics"
-  icon="chart-mixed"
-  href="/analytics/supported-integrations"
->
-  Draw insights from user interactions with your documentation.
-</Card>
+    ```javascript Node.js
+    const check = await fetch("https://api.xente.co/api/products/validation", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        productItemId: "MTNMOBILEMONEYPAYOUTUG_MTNMOBILEMONEYPAYOUTUG",
+        customerReference: "256772000000",
+        amount: 500,
+      }),
+    }).then((r) => r.json());
 
-<Card
-  title="Host on a Custom Domain"
-  icon="browser"
-  href="/settings/custom-domain/subdomain"
->
-  Keep your docs on your own website's subdomain.
-</Card>
+    if (check.code !== 0 || !check.data.isValid) throw new Error("Recipient not valid");
+    console.log(check.data.customerName);
+    ```
 
+    ```python Python
+    check = requests.post("https://api.xente.co/api/products/validation",
+        headers={"Authorization": f"Bearer {token}"},
+        json={
+            "productItemId": "MTNMOBILEMONEYPAYOUTUG_MTNMOBILEMONEYPAYOUTUG",
+            "customerReference": "256772000000",
+            "amount": 500,
+        }).json()
+
+    assert check["code"] == 0 and check["data"]["isValid"], "Recipient not valid"
+    print(check["data"]["customerName"])
+    ```
+    </CodeGroup>
+  </Step>
+
+  <Step title="Send the payout">
+    Generate a new `requestId` for every transaction and store it before you send. A `201` means the payout was accepted, not that it has completed.
+
+    <CodeGroup>
+    ```bash cURL
+    curl --request POST 'https://api.xente.co/api/transactions/payouts/mobilemoney' \
+      --header "Authorization: Bearer $TOKEN" \
+      --header 'Content-Type: application/json' \
+      --data '{
+        "requestId": "'"$(uuidgen)"'",
+        "batchId": "quickstart",
+        "accountNumber": "5001",
+        "amount": 500,
+        "type": "DEBIT",
+        "message": "Quickstart test payout",
+        "product": { "productItemId": "MTNMOBILEMONEYPAYOUTUG_MTNMOBILEMONEYPAYOUTUG" },
+        "beneficiary": {
+          "name": "Jane Doe",
+          "data": { "phoneNumber": "256772000000" }
+        }
+      }'
+    ```
+
+    ```javascript Node.js
+    import { randomUUID } from "node:crypto";
+
+    const requestId = randomUUID();
+    const payout = await fetch("https://api.xente.co/api/transactions/payouts/mobilemoney", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        requestId,
+        batchId: "quickstart",
+        accountNumber: "5001",
+        amount: 500,
+        type: "DEBIT",
+        message: "Quickstart test payout",
+        product: { productItemId: "MTNMOBILEMONEYPAYOUTUG_MTNMOBILEMONEYPAYOUTUG" },
+        beneficiary: { name: "Jane Doe", data: { phoneNumber: "256772000000" } },
+      }),
+    }).then((r) => r.json());
+
+    const transactionId = payout.data.transactionId;
+    ```
+
+    ```python Python
+    import uuid
+
+    request_id = str(uuid.uuid4())
+    payout = requests.post("https://api.xente.co/api/transactions/payouts/mobilemoney",
+        headers={"Authorization": f"Bearer {token}"},
+        json={
+            "requestId": request_id,
+            "batchId": "quickstart",
+            "accountNumber": "5001",
+            "amount": 500,
+            "type": "DEBIT",
+            "message": "Quickstart test payout",
+            "product": {"productItemId": "MTNMOBILEMONEYPAYOUTUG_MTNMOBILEMONEYPAYOUTUG"},
+            "beneficiary": {"name": "Jane Doe", "data": {"phoneNumber": "256772000000"}},
+        }).json()
+
+    transaction_id = payout["data"]["transactionId"]
+    ```
+    </CodeGroup>
+
+    `accountNumber` is an account code from your chart of accounts in Xente. See the [field reference](/api-reference/mobilemoney/transactions/create).
+  </Step>
+
+  <Step title="Check the status">
+    Poll until the status is final: `COMMITTED` (succeeded), `FAILED` or `REVERSED`. In production, subscribe to [Events](/events/overview) so Xente tells you when a transaction completes, and keep polling as a fallback.
+
+    <CodeGroup>
+    ```bash cURL
+    curl --request GET "https://api.xente.co/api/transactions/$TRANSACTION_ID" \
+      --header "Authorization: Bearer $TOKEN"
+    ```
+
+    ```javascript Node.js
+    const final = ["COMMITTED", "FAILED", "REVERSED"];
+    let wait = 10_000;
+    let tx;
+    do {
+      await new Promise((r) => setTimeout(r, wait));
+      tx = await fetch(`https://api.xente.co/api/transactions/${transactionId}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      }).then((r) => r.json());
+      wait = Math.min(wait * 2, 180_000);
+    } while (!final.includes(tx.data?.status));
+
+    console.log(tx.data.status, tx.data.statusMessage);
+    ```
+
+    ```python Python
+    import time
+
+    wait = 10
+    while True:
+        time.sleep(wait)
+        tx = requests.get(f"https://api.xente.co/api/transactions/{transaction_id}",
+            headers={"Authorization": f"Bearer {token}"}).json()
+        status = (tx.get("data") or {}).get("status")
+        if status in ("COMMITTED", "FAILED", "REVERSED"):
+            break
+        wait = min(wait * 2, 180)
+
+    print(status, tx["data"]["statusMessage"])
+    ```
+    </CodeGroup>
+  </Step>
+</Steps>
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Status and retries" icon="arrows-rotate" href="/start/transactions">
+    Handle timeouts without paying twice.
+  </Card>
+  <Card title="Errors" icon="triangle-exclamation" href="/api-reference/errors">
+    Every error format and what to do.
+  </Card>
+  <Card title="Other payouts" icon="paper-plane" href="/make-payments/overview">
+    Bank transfers, airtime, data and bills.
+  </Card>
+  <Card title="Collect payments" icon="hand-holding-dollar" href="/collect-payments/mobilemoney">
+    Request mobile money from your customers.
+  </Card>
 </CardGroup>

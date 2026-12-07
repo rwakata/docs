@@ -2,23 +2,21 @@
 title: 'Collect mobile money'
 description: 'Collect mobile money payments'
 ---
-<Info>
-  Supported by Basic, Pro & Pro+ plans  
-  
-  **[Learn more here](https://www.xente.co/pricing)**
-</Info>
+import PlanSupport from '/snippets/plan-support.mdx';
+import TransactionStatus from '/snippets/transaction-status.mdx';
 
-With the Xente API, you can send mobile money in three easy steps.
-## Step 1 - Verify mobile money number
+<PlanSupport />
 
-To ensure your collecting money from the correct mobile money number, please first verify the person your collecting money from using this [endpoint](/api-reference/people/get)
+With the Xente API, you can collect mobile money in three steps.
 
-## Step 2 - Post a mobile money collection transaction 
-
-Once you verify that you are collecting money from the correct person, post a mobile money transaction using this [endpoint](/api-reference/mobilemoney/transactions/create)
-
-## Step 3 - Receive Instant Payment Notification (IPN)
-
-All transactions on Xente are asynchronous. Therefore, after you POST a mobile money transaction, you need to wait for a success (or failure) response using webhooks called Instant Payment Notifications (IPN).
-
-Learn more about **[Instant Payment Notifications](/start/ipn)**.
+<Steps>
+  <Step title="Check the fee">
+  Before you collect, check the fee with [Get collection charges](/api-reference/collections/charges), passing the provider as `paymentItemId`. Collections must be at least UGX 1,000.
+  </Step>
+  <Step title="Post a mobile money collection">
+  [Post a mobile money collection](/api-reference/collections/mobilemoney/transactions/create) with `providerItemId` set to `MTNMOBILEMONEYUG` or `AIRTELMONEYUG` to match the customer's network. The customer gets a prompt on their phone to approve the payment.
+  </Step>
+  <Step title="Check the transaction status">
+  <TransactionStatus noun="collection" />
+  </Step>
+</Steps>

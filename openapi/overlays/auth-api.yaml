@@ -1,0 +1,200 @@
+overlay: 1.0.0
+info:
+  title: Xente Auth API documentation
+  version: 1.0.0
+extends: ../auth-api.json
+actions:
+  # --- Whole spec -----------------------------------------------------------
+  - target: $
+    update:
+      servers:
+        - url: https://api.xente.co
+  # Login and refresh token are public: drop the spec-wide Bearer requirement.
+  - target: $.security
+    remove: true
+
+  # Keep one media type per body so the playground doesn't offer variants.
+  - target: $.paths.*.*.requestBody.content['text/json']
+    remove: true
+  - target: $.paths.*.*.requestBody.content['application/*+json']
+    remove: true
+  - target: $.paths.*.*.responses.*.content['text/plain']
+    remove: true
+  - target: $.paths.*.*.responses.*.content['text/json']
+    remove: true
+
+  # --- Schemas --------------------------------------------------------------
+  - target: $.components.schemas.TokenLoginModel.properties
+    update:
+      appKey:
+        description: Your application's App Key, from Applications in the [portal](https://connect.xente.co/).
+      appPassword:
+        description: Your application's App Password.
+      userId:
+        description: Required in practice. The numeric ID of the user the application acts for. Send it as a number, not a string. If it's missing or the user isn't on the application's account, login fails with `Invalid username or password`.
+      includeRefereshToken:
+        description: Set to `true` to also receive a refresh token. The field name is spelled `includeRefereshToken` in the API.
+  - target: $.components.schemas.RefreshTokenModel.properties
+    update:
+      token:
+        description: Your expired access token. Refresh only works once the access token has expired.
+      refreshToken:
+        description: The refresh token returned with that access token.
+  - target: $.components.schemas.AuthResult.properties
+    update:
+      token:
+        description: "The access token. Send it as `Authorization: Bearer <token>` on every other request. It is valid for 60 minutes."
+      refreshToken:
+        description: Use it with [Refresh token](/api-reference/auth/refresh-token) to get a new access token. Only returned when `includeRefereshToken` is `true`.
+      success:
+        description: "`true` if the request succeeded."
+      message:
+        description: A description of the outcome.
+      status:
+        description: The status of the request.
+      user:
+        description: Not returned.
+  - target: $.components.schemas.UserModel.properties
+    update:
+      id:
+        description: The user's ID.
+      firstName:
+        description: First name.
+      lastName:
+        description: Last name.
+      email:
+        description: Email address.
+      phoneNumber:
+        description: Phone number.
+      profileThumbnailUrl:
+        description: Profile picture URL.
+      emailConfirmed:
+        description: Whether the email address is confirmed.
+      phoneNumberConfirmed:
+        description: Whether the phone number is confirmed.
+      twoFactorEnabled:
+        description: Whether two-factor authentication is on.
+      createdOn:
+        description: When the user was created.
+  - target: $.components.schemas.ApiErrorResponse
+    update:
+      description: Error body. On the wire the field names are PascalCase (`Code`, `Status`, `Errors`, `CorrelationId`).
+
+  # --- POST /api/auth/login -------------------------------------------------
+  - target: $.paths['/api/auth/login'].post
+    update:
+      summary: Login
+      description: Get an access token for your application and delegated user.
+      x-mint:
+        href: /api-reference/auth/login
+        metadata:
+          sidebarTitle: Login
+        content: |
+          This endpoint doesn't need an `Authorization` header, but your server's IP address must be whitelisted for the application. See [Authentication](/api-reference/authentication) for how to use the token it returns.
+
+          The access token is valid for 60 minutes. The response has no expiry field; read the `exp` claim in the token if you need it.
+  - target: $.paths['/api/auth/login'].post.requestBody.content['application/json']
+    update:
+      example:
+        appKey: YOUR_APP_KEY
+        appPassword: YOUR_APP_PASSWORD
+        userId: 12345
+        includeRefereshToken: true
+  - target: $.paths['/api/auth/login'].post.responses['200'].content['application/json']
+    update:
+      example:
+        success: true
+        token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+        refreshToken: AQAAAAEAACcQAAAAEJ3x...
+  - target: $.paths['/api/auth/login'].post.responses['410']
+    remove: true
+  - target: $.paths['/api/auth/login'].post.responses
+    update:
+      "400":
+        description: "The request was invalid, or the user couldn't be found. A body that fails validation (for example `userId` sent as a string) returns the standard validation format. An unknown `userId` returns `success: false` with status `invalid_login_details`."
+        content:
+          application/json:
+            examples:
+              invalidUser:
+                summary: Unknown or missing userId
+                value:
+                  success: false
+                  status: invalid_login_details
+                  message: Invalid username or password
+              validation:
+                summary: userId sent as a string
+                value:
+                  type: https://tools.ietf.org/html/rfc7231#section-6.5.1
+                  title: One or more validation errors occurred.
+                  status: 400
+                  traceId: 00-f7ec6f15e6a21c0bd796bcadcb391521-41f03707251ea4fe-00
+                  errors:
+                    $.userId:
+                      - The JSON value could not be converted to System.Int64.
+      "401":
+        description: "A password has expired. `status` is `password_expired`. Ask your account admin to update it."
+        content:
+          application/json:
+            example:
+              success: false
+              status: password_expired
+              message: App Password expired. Contact your account admin to update the password
+      "403":
+        description: "The application wasn't found, or your IP address isn't whitelisted for it. Field names are PascalCase. Other messages are `No Ip is whiteListed under this app` and `Request Failed: -CorrelationId <id>` (IP not on the list)."
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ApiErrorResponse"
+            example:
+              Errors:
+                - App Not Found
+              CorrelationId: 53273bd4-a8e2-4d3d-8947-a5cfff890e5f
+              Code: -1
+              Status: failed
+
+  # --- POST /api/auth/refresh-token -----------------------------------------
+  - target: $.paths['/api/auth/refresh-token'].post
+    update:
+      summary: Refresh token
+      description: Get a new access token without logging in again.
+      x-mint:
+        href: /api-reference/auth/refresh-token
+        metadata:
+          sidebarTitle: Refresh token
+        content: |
+          This endpoint doesn't need an `Authorization` header. You need the refresh token from [Login](/api-reference/auth/login), which is only returned when you log in with `includeRefereshToken: true`.
+
+          <Note>
+            Refresh only works after the access token has expired, and the refresh token expires 90 minutes after login. So you can refresh between 60 and 90 minutes after logging in. Each refresh token works once: store the new `refreshToken` from the response for the next refresh. Outside that window, log in again.
+          </Note>
+  - target: $.paths['/api/auth/refresh-token'].post.requestBody.content['application/json']
+    update:
+      example:
+        token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+        refreshToken: AQAAAAEAACcQAAAAEJ3x...
+  - target: $.paths['/api/auth/refresh-token'].post.responses['200']
+    update:
+      description: "The new tokens. If the refresh is refused, the response is still `200`, with `success: false` and a `message` such as `We cannot refresh this since the token has not expired`, `token has expired, user needs to relogin`, `token has been used` or `token has been revoked`."
+      content:
+        application/json:
+          examples:
+            refreshed:
+              summary: Refreshed
+              value:
+                success: true
+                token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+                refreshToken: AQAAAAEAACcQAAAAEK8y...
+            refused:
+              summary: Refused
+              value:
+                success: false
+                message: We cannot refresh this since the token has not expired
+  - target: $.paths['/api/auth/refresh-token'].post.responses['400']
+    update:
+      description: "`token` or `refreshToken` is missing. The body uses the standard validation format."
+  - target: $.paths['/api/auth/refresh-token'].post.responses
+    update:
+      "403":
+        description: "The token couldn't be read, for example it isn't a Xente token or it's malformed. The body is empty. Log in again."
+  - target: $.paths['/api/auth/refresh-token'].post.responses['410']
+    remove: true

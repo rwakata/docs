@@ -1,0 +1,390 @@
+{
+  "$schema": "https://mintlify.com/docs.json",
+  "theme": "maple",
+  "name": "Xente Developers",
+  "description": "Xente 3PP API documentation: send payouts to mobile money, bank accounts, airtime, data and bills, and collect payments from mobile money in Uganda.",
+  "colors": {
+    "primary": "#F79524",
+    "light": "#81D7F7",
+    "dark": "#004E7A"
+  },
+  "favicon": "/favicon.png",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart",
+              "start/prerequisites",
+              "start/apps",
+              "start/auth",
+              "start/supportedmethods",
+              "start/transactions",
+              "start/glossary"
+            ],
+            "icon": "rocket"
+          },
+          {
+            "group": "Make Payments",
+            "pages": [
+              "make-payments/overview",
+              "make-payments/mobilemoney",
+              "make-payments/bank",
+              "make-payments/airtime",
+              "make-payments/mobileinternet",
+              "make-payments/billpay"
+            ],
+            "icon": "paper-plane"
+          },
+          {
+            "group": "Collect Payments",
+            "pages": [
+              "collect-payments/overview",
+              "collect-payments/mobilemoney",
+              "collect-payments/bank"
+            ],
+            "icon": "hand-holding-dollar"
+          },
+          {
+            "group": "Events",
+            "icon": "bell",
+            "pages": [
+              "events/overview",
+              "events/setup",
+              "events/receive",
+              "events/payload"
+            ]
+          },
+          {
+            "group": "Resources",
+            "icon": "clock-rotate-left",
+            "pages": [
+              "changelog"
+            ]
+          }
+        ],
+        "icon": "book-open"
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Overview",
+            "pages": [
+              "api-reference/introduction",
+              "api-reference/authentication",
+              "api-reference/errors"
+            ],
+            "icon": "circle-info"
+          },
+          {
+            "group": "Auth",
+            "openapi": {
+              "source": "openapi/auth-api.json",
+              "overlays": [
+                "openapi/overlays/auth-api.yaml"
+              ]
+            },
+            "pages": [
+              "POST /api/auth/login",
+              "POST /api/auth/refresh-token"
+            ],
+            "icon": "key"
+          },
+          {
+            "group": "Accounts",
+            "openapi": {
+              "source": "openapi/core-api.json",
+              "overlays": [
+                "openapi/overlays/core-api.yaml"
+              ]
+            },
+            "pages": [
+              "GET /api/accounts",
+              "GET /api/people/{personId}"
+            ],
+            "icon": "wallet"
+          },
+          {
+            "group": "Products",
+            "openapi": {
+              "source": "openapi/catalog-api.json",
+              "overlays": [
+                "openapi/overlays/catalog-api.yaml"
+              ]
+            },
+            "pages": [
+              "GET /api/products",
+              "GET /api/products/{productId}",
+              "GET /api/productitems",
+              "GET /api/productitems/{productItemId}"
+            ],
+            "icon": "boxes-stacked"
+          },
+          {
+            "group": "Beneficiary validation",
+            "openapi": {
+              "source": "openapi/core-api.json",
+              "overlays": [
+                "openapi/overlays/core-api.yaml"
+              ]
+            },
+            "pages": [
+              "POST /api/products/validation"
+            ],
+            "icon": "circle-check"
+          },
+          {
+            "group": "Transactions",
+            "openapi": {
+              "source": "openapi/core-api.json",
+              "overlays": [
+                "openapi/overlays/core-api.yaml"
+              ]
+            },
+            "pages": [
+              "GET /api/transactions/{transactionId}",
+              "GET /api/transactions/requests/{requestId}",
+              "GET /api/transactions",
+              "GET /api/transactions/charges"
+            ],
+            "icon": "list"
+          },
+          {
+            "group": "Payouts",
+            "openapi": {
+              "source": "openapi/core-api.json",
+              "overlays": [
+                "openapi/overlays/core-api.yaml"
+              ]
+            },
+            "pages": [
+              "POST /api/transactions/payouts/mobilemoney",
+              "POST /api/transactions/payouts/banktransfers",
+              "POST /api/transactions/payouts/airtime",
+              "POST /api/transactions/payouts/internet",
+              "POST /api/transactions/payouts/utilities"
+            ],
+            "icon": "money-bill-transfer"
+          },
+          {
+            "group": "Collections",
+            "openapi": {
+              "source": "openapi/core-api.json",
+              "overlays": [
+                "openapi/overlays/core-api.yaml"
+              ]
+            },
+            "pages": [
+              "POST /api/transactions/collections/mobilemoney",
+              "GET /api/transactions/collections/charges"
+            ],
+            "icon": "hand-holding-dollar"
+          },
+          {
+            "group": "Events",
+            "icon": "bell",
+            "openapi": {
+              "source": "openapi/events.yaml"
+            },
+            "pages": [
+              "webhook transaction.completed",
+              "webhook transaction.failed"
+            ]
+          }
+        ],
+        "icon": "code"
+      }
+    ]
+  },
+  "redirects": [
+    {
+      "source": "/api-reference/colletions/mobilemoney/transactions/create",
+      "destination": "/api-reference/collections/mobilemoney/transactions/create"
+    },
+    {
+      "source": "/api-reference/people/get",
+      "destination": "/api-reference/products/validate"
+    },
+    {
+      "source": "/start/authentication",
+      "destination": "/start/auth"
+    },
+    {
+      "source": "/start/ipn",
+      "destination": "/events/overview"
+    },
+    {
+      "source": "/start/errors",
+      "destination": "/api-reference/errors"
+    },
+    {
+      "source": "/ipn",
+      "destination": "/events/overview"
+    }
+  ],
+  "logo": {
+    "light": "/logo/logo-light.svg",
+    "dark": "/logo/logo-dark.svg"
+  },
+  "appearance": {
+    "default": "light",
+    "strict": false
+  },
+  "background": {
+    "image": "/images/background.png"
+  },
+  "navbar": {
+    "links": [
+      {
+        "label": "Support",
+        "href": "https://www.xente.co/contact"
+      },
+      {
+        "label": "Pricing",
+        "href": "https://www.xente.co/pricing"
+      }
+    ],
+    "primary": {
+      "type": "button",
+      "label": "Portal",
+      "href": "https://connect.xente.co/"
+    }
+  },
+  "search": {
+    "prompt": "Search the docs…"
+  },
+  "footer": {
+    "socials": {
+      "x": "https://x.com/xentetech",
+      "youtube": "https://www.youtube.com/channel/UC8D2ZF66b5nCxbvqdZ5Loxg/",
+      "linkedin": "https://www.linkedin.com/company/xente-uganda"
+    },
+    "links": [
+      {
+        "header": "Product",
+        "items": [
+          {
+            "label": "Xente Connect",
+            "href": "https://www.xente.co/xente-connect"
+          },
+          {
+            "label": "Pricing",
+            "href": "https://www.xente.co/pricing"
+          },
+          {
+            "label": "Portal",
+            "href": "https://connect.xente.co/"
+          }
+        ]
+      },
+      {
+        "header": "Developers",
+        "items": [
+          {
+            "label": "Quickstart",
+            "href": "/quickstart"
+          },
+          {
+            "label": "API reference",
+            "href": "/api-reference/introduction"
+          },
+          {
+            "label": "Events",
+            "href": "/events/overview"
+          },
+          {
+            "label": "Errors",
+            "href": "/api-reference/errors"
+          },
+          {
+            "label": "Changelog",
+            "href": "/changelog"
+          }
+        ]
+      },
+      {
+        "header": "Company",
+        "items": [
+          {
+            "label": "Website",
+            "href": "https://www.xente.co/"
+          },
+          {
+            "label": "Contact",
+            "href": "https://www.xente.co/contact"
+          },
+          {
+            "label": "Privacy policy",
+            "href": "https://www.xente.co/privacy-policy"
+          }
+        ]
+      }
+    ]
+  },
+  "contextual": {
+    "options": [
+      "copy",
+      "view",
+      "chatgpt",
+      "claude",
+      "cursor",
+      "vscode",
+      "download-spec"
+    ]
+  },
+  "banner": {
+    "content": "**Card payments are no longer supported.** Use mobile money or bank transfers instead. See [supported payment methods](/start/supportedmethods).",
+    "dismissible": true
+  },
+  "seo": {
+    "indexing": "navigable",
+    "metatags": {
+      "og:site_name": "Xente Developer Documentation"
+    }
+  },
+  "metadata": {
+    "timestamp": true
+  },
+  "fonts": {
+    "family": "Geist"
+  },
+  "icons": {
+    "library": "fontawesome"
+  },
+  "styling": {
+    "eyebrows": "breadcrumbs",
+    "codeblocks": {
+      "light": "github-light",
+      "dark": "github-dark"
+    }
+  },
+  "errors": {
+    "404": {
+      "redirect": false,
+      "title": "We couldn't find that page",
+      "description": "The page may have moved. Try the search, start from the [Quickstart](/quickstart), or browse the [API reference](/api-reference/introduction)."
+    }
+  },
+  "thumbnails": {
+    "appearance": "light",
+    "background": "/images/background.png"
+  },
+  "api": {
+    "examples": {
+      "languages": [
+        "curl",
+        "javascript",
+        "python",
+        "php",
+        "java",
+        "csharp"
+      ],
+      "defaults": "required"
+    }
+  }
+}

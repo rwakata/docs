@@ -1,0 +1,169 @@
+---
+title: 'Receive events'
+description: 'Verify, acknowledge and process events safely'
+---
+Every endpoint that receives events should do four things, in this order.
+
+<Steps>
+  <Step title="Verify the request">
+    Check the header for your channel. Return `401` if it doesn't match, and compare values in constant time.
+
+    | Channel | Header to check |
+    | ------- | --------------- |
+    | Webhooks | The custom header you set in the portal, for example `X-Webhook-Secret` |
+    | IPN callbacks, `ApiKey` | `X-API-Key` |
+    | IPN callbacks, `BasicAuth` | `Authorization: Basic <base64 of username:password>` |
+    | IPN callbacks, `BearerToken` | `Authorization: Bearer <token>` |
+    | Webhooks with no custom headers, or IPN callbacks with `None` | Nothing to check |
+
+    If you didn't set credentials, events still arrive, but anyone who knows your URL could send a fake one. Before you act on an event, such as releasing goods, confirm the outcome with [Get transaction](/api-reference/transactions/get).
+  </Step>
+  <Step title="Skip duplicates">
+    The same event can arrive more than once. If you've already processed its `eventId`, return `200` and stop. Store processed IDs in your database, not in memory.
+  </Step>
+  <Step title="Acknowledge quickly">
+    Return any `2xx` status. Anything else, or no response within the timeout, counts as a failure and Xente retries.
+  </Step>
+  <Step title="Process in the background">
+    Update your records after you've responded, using `requestId` or `transactionId` to find the transaction.
+  </Step>
+</Steps>
+
+## Example endpoint
+
+These examples use a Webhooks secret header. For IPN callbacks, swap the check for your auth method, as shown after the examples.
+
+<CodeGroup>
+```javascript Node.js (Express)
+import express from "express";
+import { timingSafeEqual } from "node:crypto";
+
+const app = express();
+app.use(express.json());
+
+function safeEqual(a = "", b = "") {
+  const x = Buffer.from(a), y = Buffer.from(b);
+  return x.length === y.length && timingSafeEqual(x, y);
+}
+
+app.post("/webhooks/xente", async (req, res) => {
+  // 1. Verify
+  if (!safeEqual(req.get("X-Webhook-Secret"), process.env.XENTE_WEBHOOK_SECRET)) {
+    return res.sendStatus(401);
+  }
+
+  const event = req.body;
+
+  // 2. Skip duplicates (db is your own data store)
+  if (await db.eventExists(event.eventId)) return res.sendStatus(200);
+  await db.saveEvent(event.eventId, event);
+
+  // 3. Acknowledge
+  res.sendStatus(200);
+
+  // 4. Process
+  if (event.eventType === "transaction.completed") {
+    await db.markPaid(event.requestId);
+  } else if (event.eventType === "transaction.failed") {
+    await db.markFailed(event.requestId, event.statusMessage);
+  }
+});
+
+app.listen(3000);
+```
+
+```python Python (Flask)
+import hmac, os
+from flask import Flask, request
+
+app = Flask(__name__)
+
+@app.post("/webhooks/xente")
+def xente_event():
+    # 1. Verify
+    secret = request.headers.get("X-Webhook-Secret", "")
+    if not hmac.compare_digest(secret, os.environ["XENTE_WEBHOOK_SECRET"]):
+        return "", 401
+
+    event = request.get_json()
+
+    # 2. Skip duplicates (db is your own data store)
+    if db.event_exists(event["eventId"]):
+        return "", 200
+    db.save_event(event["eventId"], event)
+
+    # 3 and 4. Queue the work, then acknowledge
+    queue.enqueue(process_event, event)
+    return "", 200
+
+def process_event(event):
+    if event["eventType"] == "transaction.completed":
+        db.mark_paid(event["requestId"])
+    elif event["eventType"] == "transaction.failed":
+        db.mark_failed(event["requestId"], event["statusMessage"])
+```
+
+```csharp C# (ASP.NET Core)
+app.MapPost("/webhooks/xente", async (HttpRequest req, XenteEvent evt, IEventStore store, IBackgroundQueue queue) =>
+{
+    // 1. Verify
+    var expected = Encoding.UTF8.GetBytes(Environment.GetEnvironmentVariable("XENTE_WEBHOOK_SECRET")!);
+    var actual = Encoding.UTF8.GetBytes(req.Headers["X-Webhook-Secret"].ToString());
+    if (!CryptographicOperations.FixedTimeEquals(expected, actual))
+        return Results.Unauthorized();
+
+    // 2. Skip duplicates
+    if (await store.ExistsAsync(evt.EventId)) return Results.Ok();
+    await store.SaveAsync(evt);
+
+    // 3 and 4. Queue the work, then acknowledge
+    queue.Enqueue(evt);
+    return Results.Ok();
+});
+```
+</CodeGroup>
+
+### Verifying IPN callbacks
+
+<CodeGroup>
+```javascript ApiKey
+const ok = safeEqual(req.get("X-API-Key"), process.env.XENTE_IPN_API_KEY);
+```
+
+```javascript BasicAuth
+const expected = "Basic " + Buffer.from(`${process.env.XENTE_IPN_USER}:${process.env.XENTE_IPN_PASSWORD}`).toString("base64");
+const ok = safeEqual(req.get("Authorization"), expected);
+```
+
+```javascript BearerToken
+const ok = safeEqual(req.get("Authorization"), `Bearer ${process.env.XENTE_IPN_TOKEN}`);
+```
+</CodeGroup>
+
+## Headers on every event
+
+| Header | Value |
+| ------ | ----- |
+| `Content-Type` | `application/json` |
+| `X-Event-Id` | The event's `eventId` |
+| `X-Idempotency-Key` | `{eventId}:{attemptNumber}`. Changes on each retry, so use `eventId` to detect duplicates. |
+
+Webhooks also include your custom headers. IPN callbacks also include the auth header for your method.
+
+## Retries
+
+If your endpoint doesn't return `2xx` in time, Xente retries the same event with increasing delays:
+
+| Attempt | Delay after the previous failure |
+| ------- | -------------------------------- |
+| 1 | Immediate |
+| 2 | 10 seconds |
+| 3 | 30 seconds |
+| 4 | 1 minute |
+| 5 | 5 minutes |
+| 6 | 15 minutes |
+| 7 | 1 hour |
+| 8 | 4 hours |
+| 9 (last) | 24 hours |
+
+After 9 failed attempts the event is not sent again. If your endpoint keeps failing, Xente also pauses deliveries to it for a while. Monitor your endpoint, and use [Get transaction](/api-reference/transactions/get) or [Get by RequestId](/api-reference/transactions/get-request-id) to find the outcome of any transaction you didn't receive an event for. The API always has the final status, even when an event was missed.

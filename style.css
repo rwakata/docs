@@ -1,0 +1,23 @@
+/*
+  Make the code sample language selector look clickable.
+  Targets the selector by its accessible label, so if Mintlify changes it the
+  selector falls back to the default style rather than breaking.
+*/
+button[aria-label="Select language"] > div {
+  border-color: rgba(247, 149, 36, 0.55) !important; /* primary #F79524 */
+  background-color: rgba(247, 149, 36, 0.08);
+  color: #b45f0a !important;
+  font-weight: 600;
+}
+
+button[aria-label="Select language"]:hover > div,
+button[aria-label="Select language"][aria-expanded="true"] > div {
+  border-color: #F79524 !important;
+  background-color: rgba(247, 149, 36, 0.16);
+}
+
+.dark button[aria-label="Select language"] > div {
+  border-color: rgba(247, 149, 36, 0.6) !important;
+  background-color: rgba(247, 149, 36, 0.12);
+  color: #fbb563 !important;
+}

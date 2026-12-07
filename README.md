@@ -1,34 +1,23 @@
-# Mintlify Starter Kit
+# Xente Developer Documentation
 
-Click on `Use this template` to copy the Mintlify starter kit. The starter kit contains examples including
+Source for the Xente developer docs, built with [Mintlify](https://mintlify.com). Site configuration and navigation live in `docs.json`.
 
-- Guide pages
-- Navigation
-- Customizations
-- API Reference pages
-- Use of popular components
-
-### 👩‍💻 Development
-
-Install the [Mintlify CLI](https://www.npmjs.com/package/mintlify) to preview the documentation changes locally. To install, use the following command
+## Local preview
 
 ```
-npm i -g mintlify
+npm i -g mint
+mint dev
 ```
 
-Run the following command at the root of your documentation (where mint.json is)
+Run it from the repository root (where `docs.json` is).
 
-```
-mintlify dev
-```
+## Layout
 
-### 😎 Publishing Changes
+- `start/`, `make-payments/`, `collect-payments/`: integration guides
+- `api-reference/`: one page per API endpoint
 
-Changes will be deployed to production automatically after pushing to the default branch.
+The API contract is published at https://api.xente.co/swagger/index.html. Keep request and response fields in the API reference in step with it.
 
-You can also preview changes using PRs, which generates a preview link of the docs.
+## Publishing
 
-#### Troubleshooting
-
-- Mintlify dev isn't running - Run `mintlify install` it'll re-install dependencies.
-- Page loads as a 404 - Make sure you are running in a folder with `mint.json`
+Changes pushed to the default branch are deployed automatically. Pull requests get a preview link.

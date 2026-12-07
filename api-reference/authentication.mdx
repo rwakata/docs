@@ -1,38 +1,38 @@
 ---
 title: "Authentication"
-description: "Authentication with the Xente API"
+description: "Authenticate requests to the Xente API"
 ---
 
-To authenticate your API calls, include a token in the header of each request.  
+Every request except login and refresh token must carry a bearer token in the `Authorization` header.
 
 ### How to authenticate
 
-1. Use the following command to generate a secret token
+1. Get a token from the [login endpoint](/api-reference/auth/login):
 
 ```bash
-curl -X POST baseUri \
-     -H "Content-Type: application/json" \
-     -d '{
-         "appKey": "YourAppKey",
-         "appPassword": "YourAppPassword",
-         "userId": "Userid delegated to make the request",
-         "includeRefereshToken": true
-     }'
+curl --request POST 'https://api.xente.co/api/auth/login' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "appKey": "YOUR_APP_KEY",
+    "appPassword": "YOUR_APP_PASSWORD",
+    "userId": 12345,
+    "includeRefereshToken": true
+  }'
 ```
-2. Pass the returned token using the following format in the authorization header of every request:
+
+2. Send the `token` from the response in the `Authorization` header of every request:
 
 ```plaintext
-Authorization: $"Bearer "<YourToken>" 
+Authorization: Bearer <token>
 ```
+
+3. The token is valid for 60 minutes. When it expires, log in again or use the [refresh token endpoint](/api-reference/auth/refresh-token). Refresh only works after the token has expired and within 90 minutes of login.
 
 ### Important notes on authentication
 
-1. **App Key and App Password**: Find your App Key and App Password under Developer Settings in the [portal](https://app.xente.co/) to generate the token.
-2. **Keep your credentials safe**: You can only view your App Key and App Password once. It is your responsibility to keep them safe, e.g., do not store them in Git or expose them to unauthorized people.
-3. **User Delegation**: Select the user who will be delegated to make API requests under Developer Settings in the [portal](https://app.xente.co/). The transactions initiated will be processed according to the permissions the user has.
-4. **Whitelisting**: Whitelist your application under Developer Settings in the [portal](https://app.xente.co/).
+1. **App Key and App Password**: Find your App Key and App Password under Applications in the [portal](https://connect.xente.co/).
+2. **Keep your credentials safe**: You can only view your App Key and App Password once. Don't commit them to Git or share them.
+3. **User delegation**: `userId` is the numeric ID of the user you delegated to make API requests, chosen under Applications in the [portal](https://connect.xente.co/). Transactions are processed according to that user's permissions.
+4. **Whitelisting**: Add the public IPv4 address of every server that calls the API to your application in the [portal](https://connect.xente.co/). Ranges aren't supported. Calls from other addresses fail with `403`.
 5. **HTTPS**: All API requests must be made over HTTPS.
-6. **Authentication**: API requests without authentication will fail with status code 401: Unauthorized.
-
-
-
+6. **Unauthenticated requests** fail with `401 Unauthorized` and an empty body. Requests that use any scheme other than `Bearer` (for example `Token`) also fail with `401`.

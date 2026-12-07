@@ -2,23 +2,21 @@
 title: 'Send mobile money'
 description: 'Send money to mobile money accounts'
 ---
-<Info>
-  Supported by Basic, Pro & Pro+ plans  
-  
-  **[Learn more here](https://www.xente.co/pricing)**
-</Info>
+import PlanSupport from '/snippets/plan-support.mdx';
+import TransactionStatus from '/snippets/transaction-status.mdx';
 
-With the Xente API, you can send mobile money in three easy steps.
-## Step 1 - Verify mobile money number
+<PlanSupport />
 
-To ensure your sending money to the correct mobile money number, please first verify the person your receiving funds from using this [endpoint](/api-reference/people/get)
+With the Xente API, you can send mobile money in three steps.
 
-## Step 2 - Post a mobile money transaction 
-
-Once you verify that you are sending money to the correct person, post a mobile money transaction using this [endpoint](/api-reference/mobilemoney/transactions/create)
-
-## Step 3 - Receive Instant Payment Notification (IPN)
-
-All transactions on Xente are asynchronous. Therefore, after you POST a mobile money transaction, you need to wait for a success (or failure) response using webhooks called Instant Payment Notifications (IPN).
-
-Learn more about **[Instant Payment Notifications](/start/ipn)**.
+<Steps>
+  <Step title="Verify the mobile money number">
+  To make sure you're sending money to the right person, first [validate](/api-reference/products/validate) the mobile money number you're sending to. Check that `isValid` is `true` and confirm the `customerName` that comes back.
+  </Step>
+  <Step title="Post a mobile money transaction">
+  Once you've confirmed the recipient, [post a mobile money transaction](/api-reference/mobilemoney/transactions/create).
+  </Step>
+  <Step title="Check the transaction status">
+  <TransactionStatus noun="mobile money transaction" />
+  </Step>
+</Steps>

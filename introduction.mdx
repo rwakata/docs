@@ -1,172 +1,102 @@
 ---
-title: Integrate with Xente
-description: 'Build powerful applications that automate payments and finance operations for your business'
+title: Developer documentation
+description: 'Build applications that automate payouts, collections and finance operations for your business'
 sidebarTitle: Home
+mode: custom
 ---
-## Welcome
 
-The Xente Developer Application Programming Interface (API) is a powerful tool for creating applications that:
+<div className="px-6 py-16 lg:py-20 max-w-5xl mx-auto">
+  <div className="max-w-3xl">
+    <p className="text-sm font-semibold tracking-wide uppercase text-primary dark:text-primary-light">Xente 3PP API</p>
+    <h1 className="mt-3 text-4xl lg:text-5xl font-bold tracking-tight text-gray-900 dark:text-gray-100">
+      Payouts and collections for Ugandan businesses
+    </h1>
+    <p className="mt-5 text-lg leading-8 text-gray-600 dark:text-gray-400">
+      One API to send money to mobile money wallets and bank accounts, buy airtime and data, pay bills, and collect mobile money payments.
+    </p>
+    <div className="mt-8 flex flex-wrap gap-3">
+      <a href="/quickstart" className="inline-flex items-center rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white no-underline hover:opacity-90">Make your first payout</a>
+      <a href="/api-reference/introduction" className="inline-flex items-center rounded-full border border-gray-300 dark:border-gray-700 px-5 py-2.5 text-sm font-semibold text-gray-900 dark:text-gray-100 no-underline hover:border-primary">API reference</a>
+    </div>
+  </div>
 
-1) Issue virtual and physical Visa cards for global payments wherever Visa is accepted online, at point-of-sale (POS) or ATM.
-3) Make payments using mobile money, bank transfers, or through bank agents.
-2) Collect global and domestic payments using Visa, Mastercard, mobile money, and bank agents.
+  <div className="mt-16">
+    <h2 className="text-2xl font-semibold text-gray-900 dark:text-gray-100">Get started</h2>
+    <div className="mt-6">
+      <CardGroup cols={3}>
+        <Card title="Quickstart" icon="rocket" href="/quickstart">
+          Log in, validate a number and send your first payout.
+        </Card>
+        <Card title="Authentication" icon="key" href="/start/auth">
+          Get credentials, whitelist your servers and get a token.
+        </Card>
+        <Card title="Status and retries" icon="arrows-rotate" href="/start/transactions">
+          Track transactions to completion and retry safely.
+        </Card>
+      </CardGroup>
+    </div>
+  </div>
 
-4) Extend the core functionality of Xente 
+  <div className="mt-14">
+    <h2 className="text-2xl font-semibold text-gray-900 dark:text-gray-100">Make payments</h2>
+    <div className="mt-6">
+      <CardGroup cols={3}>
+        <Card title="Mobile money" icon="mobile-screen" href="/make-payments/mobilemoney">
+          Send money to MTN and Airtel wallets.
+        </Card>
+        <Card title="Bank transfers" icon="building-columns" href="/make-payments/bank">
+          Pay into bank accounts in Uganda.
+        </Card>
+        <Card title="Airtime" icon="phone" href="/make-payments/airtime">
+          Top up any phone number.
+        </Card>
+        <Card title="Mobile internet" icon="wifi" href="/make-payments/mobileinternet">
+          Buy data bundles.
+        </Card>
+        <Card title="Bills" icon="file-invoice" href="/make-payments/billpay">
+          Pay water, electricity, TV and more.
+        </Card>
+        <Card title="Payouts overview" icon="paper-plane" href="/make-payments/overview">
+          How every payout works, step by step.
+        </Card>
+      </CardGroup>
+    </div>
+  </div>
 
-<CardGroup cols={2}>
-     <Card
-    title="Requirements"
-    icon="folder"
-    href="/start/prerequisites"
-  >
-   What you need to get started
-  </Card>
-     <Card
-    title="Applications"
-    icon="app"
-    href="/start/apps"
-  >
-   Create an application
-  </Card>
-  <Card
-    title="Authentication & Authorization"
-    icon="lock"
-    href="/start/auth"
-  >
-   Authenticate and authorize all API calls
-  </Card>
-  <Card
-    title="Instant Payment Notification"
-    icon="webhook"
-    href="/start/ipn"
-  >
-   Get a call back every time a payment event happens on your account
-  </Card>
-</CardGroup>
-## Issue Visa Debit cards
+  <div className="mt-14">
+    <h2 className="text-2xl font-semibold text-gray-900 dark:text-gray-100">Collect payments</h2>
+    <div className="mt-6">
+      <CardGroup cols={3}>
+        <Card title="Mobile money" icon="hand-holding-dollar" href="/collect-payments/mobilemoney">
+          Request a payment from a customer's wallet.
+        </Card>
+        <Card title="Bank transfers" icon="vault" href="/collect-payments/bank">
+          Receive payments into your virtual bank account.
+        </Card>
+        <Card title="Collections overview" icon="money-bill-wave" href="/collect-payments/overview">
+          Choose how to get paid.
+        </Card>
+      </CardGroup>
+    </div>
+  </div>
 
-Issue virtual and physical Visa debit cards.
-
-<CardGroup cols={2}>
- <Card
-    title="Cards overview"
-    icon="credit-card"
-    href="/visa-cards/overview"
-  >
-    Issue physical and virtual Visa debit cards
-  </Card>
-  <Card
-    title="Issue virtual cards"
-    icon="cc-visa"
-    href="/visa-cards/overview"
-  >
-    Issue virtual cards for global online payments.
-  </Card>
-  <Card
-    title="Issue physical cards"
-    icon="credit-card-front"
-    href="/visa-cards/physical"
-  >
-   Issue physical cards for global point-of-sale (POS) and ATM payments
-  </Card>
-    <Card
-    title="Manage cards"
-    icon="list-check"
-    href="/visa-cards/manage"
-  >
-   Add funds, View transactions, activate and deactivate
-  </Card>
-</CardGroup>
-## Make payments
-
-Make payments to mobile money, bank accounts and bill payments.
-
-<CardGroup cols={2}>
-<Card
-    title="Payments overview"
-    icon="mobile"
-    href="/make-payments/overview"
-  >
-    Make payments with Xente
-  </Card>
-  <Card
-    title="Mobile money"
-    icon="mobile"
-    href="/make-payments/mobilemoney"
-  >
-    Send funds to mobile money accounts
-  </Card>
-   <Card
-    title="Bank transfers"
-    icon="building-columns"
-    href="/make-payments/bank"
-  >
-    Transfer funds to domestic and international bank accounts
-  </Card>
-   <Card
-    title="Airtime"
-    icon="mobile-retro"
-    href="/make-payments/airtime"
-  >
-    Send airtime
-  </Card>
-   <Card
-    title="Internet"
-    icon="mobile-signal-out"
-    href="/make-payments/mobileinternet"
-  >
-    Send mobile internet bundles
-  </Card>
-   <Card
-    title="Bill Payments"
-    icon="file-invoice"
-    href="/make-payments/billpay"
-  >
-    Make merchant and utility payments
-  </Card>
-   
-</CardGroup>
-
-## Collect Payments
-
-Collect cards, mobile money, and bank payments without hassle
-
-<CardGroup cols={2}>
- <Card
-    title="Collections overview"
-    icon="money-bill"
-    href="collect-payments/overview"
-  >
-    Collect payments with Xente.
-  </Card>
-  <Card
-    title="Checkout"
-    icon="browser"
-    href="/collect-payments/checkout"
-  >
-    Integrate payments seamlessly into your website or mobile app.
-  </Card>
-  <Card
-    title="Mobile Money"
-    icon="sd-card"
-    href="/collect-payments/mobilemoney"
-  >
-    Collect mobile money payments.
-  </Card>
-  <Card
-    title="Bank"
-    icon="vault"
-    href="/collect-payments/bank"
-  >
-    Collect payments via bank accounts
-  </Card>
-  <Card
-    title="Agent Banking"
-    icon="id-card"
-    href="/collect-payments/agentbank"
-  >
-    Collect payments through bank agents
-  </Card>
-</CardGroup>
-
-
+  <div className="mt-14">
+    <h2 className="text-2xl font-semibold text-gray-900 dark:text-gray-100">Resources</h2>
+    <div className="mt-6">
+      <CardGroup cols={2}>
+        <Card title="API reference" icon="code" href="/api-reference/introduction">
+          Every endpoint, with a playground.
+        </Card>
+        <Card title="Errors" icon="triangle-exclamation" href="/api-reference/errors">
+          Error formats and what to do about them.
+        </Card>
+        <Card title="Events" icon="bell" href="/events/overview">
+          Get notified when transactions complete or fail.
+        </Card>
+        <Card title="Glossary" icon="book" href="/start/glossary">
+          IDs and terms used across the API.
+        </Card>
+      </CardGroup>
+    </div>
+  </div>
+</div>

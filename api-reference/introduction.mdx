@@ -1,12 +1,60 @@
 ---
 title: "Introduction"
-description: "Welcome to Xente API Reference Docs"
+description: "Welcome to the Xente API reference"
 ---
-
 
 The Xente API follows a RESTful architecture.
 
-1. Our communication relies on standard GET, POST, and PUT requests, accompanied by HTTP response codes that indicate the status and any encountered errors.
-2. JSON format is used for all response payloads, ensuring consistency and ease of integration.
-3. When making API requests, please ensure that the Content-Type header is set to "application/json".
-4. For authentication purposes, you will require an AppKey, AppPassword, and UserId, which you can obtain under Developer Settings in the Xente portal.
+1. Requests use standard `GET` and `POST` methods. HTTP status codes indicate success or failure.
+2. Request and response bodies are JSON. Set the `Content-Type: application/json` header on every request that has a body.
+3. All requests go to `https://api.xente.co` over HTTPS.
+4. Every endpoint except [login](/api-reference/auth/login) and [refresh token](/api-reference/auth/refresh-token) needs a bearer token. See [Authentication](/api-reference/authentication).
+
+<Tip>
+  Every endpoint page has request samples in cURL, JavaScript, Python, PHP, Java and C#. Choose your language from the selector at the top right of the sample. It shows **cURL** until you change it.
+</Tip>
+
+## Response envelope
+
+Successful responses wrap their payload in the same envelope:
+
+```json
+{
+  "code": 0,
+  "message": "Transaction retrieved successfully",
+  "data": { }
+}
+```
+
+| Field           | Type    | Description
+| --------------- | ------- | -------------
+| `code`          | integer | `0` when the call succeeded, `-1` when it failed. Some failures return HTTP `200`, so always check `code`.
+| `message`       | string  | Human-readable outcome of the call, often just `OK`.
+| `data`          | object  | The payload. Its shape is documented on each endpoint page.
+| `correlationId` | string  | Returned on some error responses. Quote it when you contact support.
+
+Errors use a different shape. See [Errors](/api-reference/errors).
+
+## Amounts and currency
+
+Amounts are in Ugandan shillings (UGX). Payouts must be between UGX 500 and UGX 200,000,000, and collections at least UGX 1,000. In transaction responses, payouts have negative amounts.
+
+## Pagination
+
+List endpoints take `pageNumber` and `pageSize` query parameters, both required and greater than 0, and return a paged object in `data`:
+
+| Field          | Type    | Description
+| -------------- | ------- | -------------
+| `collection`   | array   | The items on this page.
+| `currentPage`  | integer | The page number returned.
+| `pageSize`     | integer | The number of items per page.
+| `totalCount`   | integer | The total number of items across all pages.
+| `totalPages`   | integer | The total number of pages.
+| `previousPage` | boolean | `true` if there is a page before this one.
+| `nextPage`     | boolean | `true` if there is a page after this one.
+
+## Dates
+
+Date filters such as `earlierDate` and `laterDate` take ISO 8601 date-times in UTC, for example `2024-01-31T23:59:59Z`. Send both together. `earlierDate` is exclusive and `laterDate` is inclusive.
+
+The `createdOn` value in transaction create responses is display text, for example `2/27/2024 2:06:41 PM`, not ISO 8601. Don't parse it; use [Get transaction](/api-reference/transactions/get) if you need the transaction details.
