@@ -10,6 +10,10 @@ The Xente API follows a RESTful architecture.
 3. All requests go to `https://api.xente.co` over HTTPS.
 4. Every endpoint except [login](/api-reference/auth/login) and [refresh token](/api-reference/auth/refresh-token) needs a bearer token. See [Authentication](/api-reference/authentication).
 
+<Tip>
+  Every endpoint page has request samples in cURL, JavaScript, Python, PHP, Java and C#. Choose your language from the selector at the top right of the sample. It shows **cURL** until you change it.
+</Tip>
+
 ## Response envelope
 
 Successful responses wrap their payload in the same envelope:
@@ -27,7 +31,7 @@ Successful responses wrap their payload in the same envelope:
 | `code`          | integer | `0` when the call succeeded, `-1` when it failed. Some failures return HTTP `200`, so always check `code`.
 | `message`       | string  | Human-readable outcome of the call, often just `OK`.
 | `data`          | object  | The payload. Its shape is documented on each endpoint page.
-| `correlationId` | string  | Returned by the products endpoints. Quote it when you contact support.
+| `correlationId` | string  | Returned on some error responses. Quote it when you contact support.
 
 Errors use a different shape. See [Errors](/api-reference/errors).
 

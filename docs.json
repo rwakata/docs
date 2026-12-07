@@ -379,7 +379,10 @@
       "languages": [
         "curl",
         "javascript",
-        "python"
+        "python",
+        "php",
+        "java",
+        "csharp"
       ],
       "defaults": "required"
     }
