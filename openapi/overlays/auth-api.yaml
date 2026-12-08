@@ -9,6 +9,9 @@ actions:
     update:
       servers:
         - url: https://api.xente.co
+  - target: $.info
+    update:
+      title: Xente Open API
   # Login and refresh token are public: drop the spec-wide Bearer requirement.
   - target: $.security
     remove: true

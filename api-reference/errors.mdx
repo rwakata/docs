@@ -82,7 +82,7 @@ These come back when you create a payout or collection.
 | ---- | -------- | --------------- | ---------- |
 | 400 | `requestid_duplicate` | `Duplicate RequestId {id} Not Allowed` | The `requestId` was used before. Check the original with [Get transaction by RequestId](/api-reference/transactions/get-request-id). Don't resend with a new ID unless the original doesn't exist. |
 | 400 | `transaction_validation_errors` | `Parameter Validation Failed: -Amount Should Be Numeric And Greater Than 500 and Less Than 200000000` | Fix the field named in the message. |
-| 400 | `amount_invalid` | `Minimum transaction amount for Mobile Money collection is 1000 UGX` | Collections must be at least UGX 1,000. |
+| 400 | `amount_invalid` | `Minimum transaction amount for Mobile Money collection is 1000 UGX` | Collections must be between UGX 1,000 and 5,000,000. |
 | 400 | `productItem_invalid` | `Product Not Found`, `Product Not Active` | Check `productItemId` with [Get a list of product items](/api-reference/products/get-items). |
 | 400 | `paymentItem_invalid` | `Payment provider Not Found`, `Payment provider Not Active` | Check `providerItemId` for collections. |
 | 400 | `account_invalid` | `Account Not Found`, `Account Is Deleted` | Contact support. |

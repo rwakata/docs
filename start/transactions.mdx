@@ -12,7 +12,7 @@ Payouts and collections are processed asynchronously. A `201` response means Xen
 | `PROCESSING` | No     | Accepted and in progress. Every new transaction starts here. |
 | `COMMITTED`  | Yes    | Completed successfully. |
 | `FAILED`     | Yes    | Did not complete. `statusMessage` gives the reason. |
-| `REVERSED`   | Yes    | Your account was debited but the network, bank or biller couldn't complete the payment, so the money was returned to your account. |
+| `REVERSED`   | Yes    | Your account was debited but the network, bank or biller couldn't complete the payment, so the money was returned to your account. No [event](/events/overview) is sent. |
 
 A `COMMITTED` transaction is never reversed later. The API also lists `ENQUEUED` and `CANCELLED`, but transactions created through the API don't use them.
 

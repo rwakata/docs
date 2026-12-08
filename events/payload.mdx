@@ -87,7 +87,8 @@ Every event has the same structure. The full schema is in the [API reference](/a
 | `transactionId` | `transactionId` in the create response, `id` in [Get transaction](/api-reference/transactions/get) |
 | `requestId` | `requestId` |
 | `eventType: transaction.completed`, `status: Successful` | `status: COMMITTED` |
-| `eventType: transaction.failed`, `status: Failed` | Any other final status |
+| `eventType: transaction.failed`, `status: Failed` | `status: FAILED` |
+| No event | `status: REVERSED` |
 
 ## The `data` object
 
