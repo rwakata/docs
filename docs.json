@@ -2,7 +2,7 @@
   "$schema": "https://mintlify.com/docs.json",
   "theme": "maple",
   "name": "Xente Developers",
-  "description": "Xente 3PP API documentation: send payouts to mobile money, bank accounts, airtime, data and bills, and collect payments from mobile money in Uganda.",
+  "description": "Xente Open API documentation: send payouts to mobile money, bank accounts, airtime, data and bills, and collect payments from mobile money in Uganda.",
   "colors": {
     "primary": "#F79524",
     "light": "#81D7F7",

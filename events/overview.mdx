@@ -14,7 +14,9 @@ description: 'Get notified when your transactions complete or fail'
 | Event | Sent when | Matching API status |
 | ----- | --------- | ------------------- |
 | `transaction.completed` | A payout or collection completed successfully. | `COMMITTED` |
-| `transaction.failed` | A payout or collection did not complete. `statusMessage` says why. | Not `COMMITTED`. Call [Get transaction](/api-reference/transactions/get) if you need the exact status. |
+| `transaction.failed` | A payout or collection did not complete. `statusMessage` says why. | `FAILED` |
+
+No event is sent when a transaction is `REVERSED`. To catch reversals, check the status with [Get transaction](/api-reference/transactions/get).
 
 New event types may be added later. Ignore event types you don't recognise and return `200`.
 

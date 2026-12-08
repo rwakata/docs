@@ -11,6 +11,7 @@ actions:
         - url: https://api.xente.co
   - target: $.info
     update:
+      title: Xente Open API
       description: "Xente's Catalog API lists the products and product items you can transact with."
   - target: $.components.securitySchemes.Bearer
     update:

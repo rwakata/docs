@@ -11,7 +11,7 @@ With the Xente API, you can send mobile internet bundles in four steps.
 
 <Steps>
   <Step title="Get the list of bundles">
-  Get the available bundles with [Get a list of product items](/api-reference/products/get-items) and show them to your users. For bundles with `isAmountFixed: true`, the transaction amount must equal the bundle's `amount`.
+  Get the available bundles with [Get a list of product items](/api-reference/products/get-items) and show them to your users. Bundles have fixed prices: set the transaction `amount` to the bundle's `amount`.
   </Step>
   <Step title="Verify the phone number">
   To make sure you're sending the bundle to the right person, first [validate](/api-reference/products/validate) the phone number that will receive it.

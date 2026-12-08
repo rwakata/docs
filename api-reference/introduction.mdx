@@ -37,7 +37,18 @@ Errors use a different shape. See [Errors](/api-reference/errors).
 
 ## Amounts and currency
 
-Amounts are in Ugandan shillings (UGX). Payouts must be between UGX 500 and UGX 200,000,000, and collections at least UGX 1,000. In transaction responses, payouts have negative amounts.
+Amounts are in Ugandan shillings (UGX). In transaction responses, payouts have negative amounts.
+
+The allowed `amount` and `message` length depend on the endpoint:
+
+| Endpoint | `amount` (UGX) | `message` |
+| -------- | -------------- | --------- |
+| [Send mobile money](/api-reference/mobilemoney/transactions/create) | 500 to 5,000,000 | 1 to 125 characters |
+| [Send airtime](/api-reference/airtime/transactions/create) | 500 to 5,000,000 | 1 to 125 characters |
+| [Send mobile internet](/api-reference/internet/transactions/create) | The bundle's price | 1 to 125 characters |
+| [Send bank transfer](/api-reference/banktransfers/transactions/create) | 5,000 to 200,000,000 | 1 to 40 characters |
+| [Pay a bill](/api-reference/bills/transactions/create) | 500 to 200,000,000 | 1 to 125 characters |
+| [Collect mobile money](/api-reference/collections/mobilemoney/transactions/create) | 1,000 to 5,000,000 | 1 to 125 characters |
 
 ## Pagination
 

@@ -11,6 +11,7 @@ actions:
         - url: https://api.xente.co
   - target: $.info
     update:
+      title: Xente Open API
       description: "Xente's Core API lets businesses make payouts, collect payments and track transactions."
   - target: $.components.securitySchemes.Bearer
     update:
@@ -50,18 +51,53 @@ actions:
         description: "Your ID for a group of transactions, for example a bulk payment run. 4 to 512 characters."
         minLength: 4
         maxLength: 512
-      amount:
-        description: "The amount in UGX. Payouts must be between 500 and 200,000,000. Collections must be at least 1,000."
       type:
         description: "Must be `DEBIT` for payouts and `CREDIT` for collections. Any other value fails with `Transaction Type not supported at the moment`."
-      message:
-        description: "A note recorded with the transaction, 1 to 150 characters."
-        minLength: 1
-        maxLength: 150
       metadata:
         description: "Your own reference data, stored with the transaction. Send it as a string. To store structured data, send it as serialized JSON text; a JSON object is rejected with `400`."
       beneficiary:
         description: "Who the transaction is for."
+  # Amount and message limits differ by product.
+  - target: $.components.schemas.AirtimeDataMomoBeneficiaryTransactionRequest.properties
+    update:
+      amount:
+        description: "The amount in UGX. Mobile money and airtime: 500 to 5,000,000. Mobile internet: the bundle's price."
+        minimum: 500
+        maximum: 5000000
+      message:
+        description: "A note recorded with the transaction, 1 to 125 characters."
+        minLength: 1
+        maxLength: 125
+  - target: $.components.schemas.BankTransferBeneficiaryTransactionRequest.properties
+    update:
+      amount:
+        description: "The amount in UGX, from 5,000 to 200,000,000."
+        minimum: 5000
+        maximum: 200000000
+      message:
+        description: "A note recorded with the transaction, 1 to 40 characters."
+        minLength: 1
+        maxLength: 40
+  - target: $.components.schemas.UtilityBillBeneficiaryTransactionRequest.properties
+    update:
+      amount:
+        description: "The amount in UGX, from 500 to 200,000,000."
+        minimum: 500
+        maximum: 200000000
+      message:
+        description: "A note recorded with the transaction, 1 to 125 characters."
+        minLength: 1
+        maxLength: 125
+  - target: $.components.schemas.AirtimeDataMomoBeneficiaryCollectionTransactionRequest.properties
+    update:
+      amount:
+        description: "The amount in UGX, from 1,000 to 5,000,000."
+        minimum: 1000
+        maximum: 5000000
+      message:
+        description: "A note recorded with the transaction, 1 to 125 characters."
+        minLength: 1
+        maxLength: 125
   - target: $.components.schemas['AirtimeDataMomoBeneficiaryTransactionRequest','BankTransferBeneficiaryTransactionRequest','UtilityBillBeneficiaryTransactionRequest']
     update:
       required: [requestId, batchId, accountNumber, amount, type, message, product, beneficiary]
@@ -726,6 +762,8 @@ actions:
         content: |
           Send money from your Xente account to a mobile money wallet. [Validate the number](/api-reference/products/validate) first to confirm the recipient's name.
 
+          Limits: `amount` from UGX 500 to 5,000,000, and `message` from 1 to 125 characters.
+
           A `201` response means the transaction was accepted for processing, not that it has completed. Check the final status with [Get transaction](/api-reference/transactions/get).
   - target: $.paths['/api/transactions/payouts/mobilemoney'].post.requestBody.content['application/json']
     update:
@@ -769,6 +807,8 @@ actions:
           sidebarTitle: Send bank transfer
         content: |
           Send money from your Xente account to a bank account. Get the bank's `productItemId` from [Get a list of product items](/api-reference/products/get-items), and [validate the account](/api-reference/products/validate) first.
+
+          Limits: `amount` from UGX 5,000 to 200,000,000, and `message` from 1 to 40 characters.
 
           A `201` response means the transaction was accepted for processing, not that it has completed. Check the final status with [Get transaction](/api-reference/transactions/get).
   - target: $.paths['/api/transactions/payouts/banktransfers'].post.requestBody.content['application/json']
@@ -814,6 +854,8 @@ actions:
         content: |
           Buy airtime for a phone number. [Validate the number](/api-reference/products/validate) first.
 
+          Limits: `amount` from UGX 500 to 5,000,000, and `message` from 1 to 125 characters.
+
           A `201` response means the transaction was accepted for processing, not that it has completed. Check the final status with [Get transaction](/api-reference/transactions/get).
   - target: $.paths['/api/transactions/payouts/airtime'].post.requestBody.content['application/json']
     update:
@@ -856,7 +898,9 @@ actions:
         metadata:
           sidebarTitle: Send mobile internet
         content: |
-          Buy a data bundle for a phone number. Pick the bundle from [Get a list of product items](/api-reference/products/get-items). For bundles with `isAmountFixed: true`, `amount` must equal the item's `amount`.
+          Buy a data bundle for a phone number. Pick the bundle from [Get a list of product items](/api-reference/products/get-items).
+
+          Bundles have fixed prices, but `amount` is still required: set it to the bundle's price, the item's `amount` from Get a list of product items or [Validate beneficiary](/api-reference/products/validate). `message` is 1 to 125 characters.
 
           A `201` response means the transaction was accepted for processing, not that it has completed. Check the final status with [Get transaction](/api-reference/transactions/get).
   - target: $.paths['/api/transactions/payouts/internet'].post.requestBody.content['application/json']
@@ -902,6 +946,8 @@ actions:
         content: |
           Pay a bill such as water or electricity. [Validate the customer reference](/api-reference/products/validate) first to confirm the account holder.
 
+          Limits: `amount` from UGX 500 to 200,000,000, and `message` from 1 to 125 characters.
+
           A `201` response means the transaction was accepted for processing, not that it has completed. Check the final status with [Get transaction](/api-reference/transactions/get).
   - target: $.paths['/api/transactions/payouts/utilities'].post.requestBody.content['application/json']
     update:
@@ -946,6 +992,8 @@ actions:
           sidebarTitle: Collect mobile money
         content: |
           Request a payment from a customer's mobile money wallet into your Xente account. The customer approves the payment on their phone.
+
+          Limits: `amount` from UGX 1,000 to 5,000,000, and `message` from 1 to 125 characters.
 
           <Note>
             Collections use a `provider` object where payouts use `product`. Set `providerItemId` to `MTNMOBILEMONEYUG` or `AIRTELMONEYUG` to match the customer's network. These aren't product items, so they don't appear in [Get a list of product items](/api-reference/products/get-items). Check the fee first with [Get collection charges](/api-reference/collections/charges).
